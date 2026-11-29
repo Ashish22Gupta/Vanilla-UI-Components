@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress &amp; Misc | Component</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            font-family: sans-serif;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: transparent;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .scroll-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee, #764ba2);
+            width: 0%;
+            transition: width 0.05s linear;
+        }
+
+        .sticky-header-demo {
+            position: relative;
+            height: 320px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .sticky-header-scroll {
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            padding: 18px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: padding 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .sticky-header.is-collapsed {
+            padding: 10px 16px;
+            box-shadow: 0 4px 16px rgba(67, 97, 238, 0.25);
+        }
+
+        .sticky-title {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.2;
+            transition: font-size 0.3s ease;
+        }
+
+        .sticky-header.is-collapsed .sticky-title {
+            font-size: 13px;
+        }
+
+        .sticky-subtitle {
+            font-size: 11px;
+            opacity: 0.85;
+            margin-top: 2px;
+            max-height: 20px;
+            overflow: hidden;
+            transition: max-height 0.3s ease, opacity 0.2s ease, margin 0.3s ease;
+        }
+
+        .sticky-header.is-collapsed .sticky-subtitle {
+            max-height: 0;
+            opacity: 0;
+            margin-top: 0;
+        }
+
+        .sticky-content {
+            padding: 16px;
+            font-size: 12px;
+            line-height: 1.7;
+            color: #374151;
+        }
+
+        .sticky-content p {
+            margin-bottom: 12px;
+        }
+
+        .pull-refresh-demo {
+            position: relative;
+            height: 280px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .pull-scroll {
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+            overscroll-behavior: contain;
+        }
+
+        .pull-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #6b7280;
+            font-size: 12px;
+            font-weight: 600;
+            background: linear-gradient(180deg, #f7f9fb, transparent);
+            transform: translateY(-60px);
+            transition: transform 0.3s ease;
+            z-index: 5;
+        }
+
+        .pull-indicator.is-visible {
+            transform: translateY(0);
+        }
+
+        .pull-indicator.is-ready {
+            color: #4361ee;
+        }
+
+        .pull-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e5e7eb;
+            border-top-color: #4361ee;
+            border-radius: 50%;
+            transition: transform 0.2s ease;
+        }
+
+        .pull-indicator.is-ready .pull-spinner {
+            transform: rotate(180deg);
+        }
+
+        .pull-indicator.is-refreshing .pull-spinner {
+            animation: spinPull 0.8s linear infinite;
+        }
+
+        @keyframes spinPull {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .pull-content {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pull-item {
+            padding: 12px 14px;
+            background: #f7f9fb;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #374151;
+            border-left: 3px solid #4361ee;
+            line-height: 1.5;
+        }
+
+        .pull-item strong {
+            color: #212529;
+            font-weight: 700;
+        }
+
+        .rating-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            padding: 22px;
+        }
+
+        .rating-summary {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .rating-big {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .rating-number {
+            font-size: 42px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1;
+        }
+
+        .rating-stars-visual {
+            font-size: 13px;
+            color: #f0ad00;
+            margin: 4px 0 3px;
+            letter-spacing: 1px;
+        }
+
+        .rating-total {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .rating-distribution {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .rating-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .rating-row-label {
+            min-width: 26px;
+        }
+
+        .rating-bar-track {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #f1f3f7;
+            overflow: hidden;
+        }
+
+        .rating-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #f0ad00, #c88a00);
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+
+        .rating-bar-fill.is-empty {
+            background: #f1f3f7;
+        }
+
+        .rating-row-count {
+            min-width: 36px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .rating-reviews {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .review-item {
+            display: flex;
+            gap: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .review-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .review-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .review-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 2px;
+        }
+
+        .review-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .review-time {
+            font-size: 10px;
+            color: #9ca3af;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .review-stars {
+            font-size: 10px;
+            color: #f0ad00;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+
+        .review-text {
+            font-size: 12px;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=star&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="scroll-progress">
+        <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Sticky Header w/ Collapse</span>
+        <div class="sticky-header-demo">
+            <div class="sticky-header-scroll" id="stickyScroll">
+                <div class="sticky-header" id="stickyHeader">
+                    <div>
+                        <div class="sticky-title">Campaign Details</div>
+                        <div class="sticky-subtitle">Scroll down to see the header collapse</div>
+                    </div>
+                </div>
+                <div class="sticky-content">
+                    <p>Reward campaigns work best when retailers can clearly see their progress, understand how to earn, and redeem quickly.</p>
+                    <p>This header starts with a large gradient title and a subtitle. As you scroll, it collapses into a compact bar — just the title remains, so it takes up less vertical space while still being sticky.</p>
+                    <p>The transition uses <strong>padding</strong>, <strong>font-size</strong>, and <strong>max-height</strong> on the subtitle to create a smooth collapse without any JavaScript layout thrash.</p>
+                    <p>Scroll triggers are debounced with a threshold — the header collapses once you've scrolled past 20 pixels.</p>
+                    <p>This is the pattern used by Gmail, Slack, Notion, and virtually every modern app for section headers.</p>
+                    <p>Keep scrolling to see the effect persist. Scroll back to the top and it expands again.</p>
+                    <p>You can add more content here — product images, feature lists, CTAs, whatever the section needs.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Pull to Refresh</span>
+        <div class="pull-refresh-demo">
+            <div class="pull-indicator" id="pullIndicator">
+                <div class="pull-spinner"></div>
+                <span id="pullText">Pull down to refresh</span>
+            </div>
+            <div class="pull-scroll" id="pullScroll">
+                <div class="pull-content" id="pullContent">
+                    <div class="pull-item">
+                        <strong>New reward available:</strong> Amazon Pay Voucher worth ₹100 just dropped in your wallet.
+                    </div>
+                    <div class="pull-item">
+                        <strong>Target updated:</strong> Your NARTD target has been adjusted to ₹5,500 for December.
+                    </div>
+                    <div class="pull-item">
+                        <strong>Bill verified:</strong> Invoice INV-2841 was approved and 120 points were credited.
+                    </div>
+                    <div class="pull-item">
+                        <strong>Leaderboard:</strong> You moved up to rank #4 this week. Keep going!
+                    </div>
+                    <div class="pull-item">
+                        <strong>Challenge:</strong> This week's bonus is 200 extra points for 5 scans.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Rating Histogram</span>
+        <div class="rating-card">
+            <div class="rating-summary">
+                <div class="rating-big">
+                    <div class="rating-number">4.6</div>
+                    <div class="rating-stars-visual"><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span></div>
+                    <div class="rating-total">1,248 ratings</div>
+                </div>
+                <div class="rating-distribution">
+                    <div class="rating-row">
+                        <span class="rating-row-label">5 <span class="msf" aria-hidden="true">star</span></span>
+                        <div class="rating-bar-track">
+                            <div class="rating-bar-fill" data-pct="72"></div>
+                        </div>
+                        <span class="rating-row-count">898</span>
+                    </div>
+                    <div class="rating-row">
+                        <span class="rating-row-label">4 <span class="msf" aria-hidden="true">star</span></span>
+                        <div class="rating-bar-track">
+                            <div class="rating-bar-fill" data-pct="18"></div>
+                        </div>
+                        <span class="rating-row-count">225</span>
+                    </div>
+                    <div class="rating-row">
+                        <span class="rating-row-label">3 <span class="msf" aria-hidden="true">star</span></span>
+                        <div class="rating-bar-track">
+                            <div class="rating-bar-fill" data-pct="6"></div>
+                        </div>
+                        <span class="rating-row-count">75</span>
+                    </div>
+                    <div class="rating-row">
+                        <span class="rating-row-label">2 <span class="msf" aria-hidden="true">star</span></span>
+                        <div class="rating-bar-track">
+                            <div class="rating-bar-fill" data-pct="3"></div>
+                        </div>
+                        <span class="rating-row-count">37</span>
+                    </div>
+                    <div class="rating-row">
+                        <span class="rating-row-label">1 <span class="msf" aria-hidden="true">star</span></span>
+                        <div class="rating-bar-track">
+                            <div class="rating-bar-fill" data-pct="1"></div>
+                        </div>
+                        <span class="rating-row-count">13</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rating-reviews">
+                <div class="review-item">
+                    <div class="review-avatar">RK</div>
+                    <div class="review-content">
+                        <div class="review-head">
+                            <span class="review-name">Ashish Kumar</span>
+                            <span class="review-time">2 days ago</span>
+                        </div>
+                        <div class="review-stars"><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span></div>
+                        <div class="review-text">
+                            Great rewards, quick verification. Got my Amazon voucher within a day of hitting the target.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="review-item">
+                    <div class="review-avatar" style="background:linear-gradient(135deg,#4bb543,#2e7d32);">AM</div>
+                    <div class="review-content">
+                        <div class="review-head">
+                            <span class="review-name">Anita Mehta</span>
+                            <span class="review-time">1 week ago</span>
+                        </div>
+                        <div class="review-stars"><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="ms" aria-hidden="true">star</span></div>
+                        <div class="review-text">
+                            Solid program. Would be nice to have more food voucher options, but the redemption flow is smooth.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const scrollProgressBar = document.getElementById("scrollProgressBar");
+        const stickyScroll = document.getElementById("stickyScroll");
+        const stickyHeader = document.getElementById("stickyHeader");
+        const pullScroll = document.getElementById("pullScroll");
+        const pullIndicator = document.getElementById("pullIndicator");
+        const pullText = document.getElementById("pullText");
+        const pullContent = document.getElementById("pullContent");
+
+        window.addEventListener("scroll", function () {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            scrollProgressBar.style.width = pct + "%";
+        });
+
+        stickyScroll.addEventListener("scroll", function () {
+            stickyHeader.classList.toggle("is-collapsed", this.scrollTop > 20);
+        });
+
+        let pullStartY = 0;
+        let pulling = false;
+        let pullDistance = 0;
+        let isRefreshing = false;
+
+        pullScroll.addEventListener("touchstart", function (e) {
+            if (pullScroll.scrollTop === 0 && !isRefreshing) {
+                pullStartY = e.touches[0].clientY;
+                pulling = true;
+            }
+        }, { passive: true });
+
+        pullScroll.addEventListener("touchmove", function (e) {
+            if (!pulling || isRefreshing) return;
+            const currentY = e.touches[0].clientY;
+            pullDistance = currentY - pullStartY;
+
+            if (pullDistance > 0 && pullScroll.scrollTop === 0) {
+                pullIndicator.classList.add("is-visible");
+                pullIndicator.style.transform = "translateY(" + Math.min(pullDistance, 60) + "px)";
+
+                if (pullDistance > 50) {
+                    pullIndicator.classList.add("is-ready");
+                    pullText.textContent = "Release to refresh";
+                } else {
+                    pullIndicator.classList.remove("is-ready");
+                    pullText.textContent = "Pull down to refresh";
+                }
+            }
+        }, { passive: true });
+
+        pullScroll.addEventListener("touchend", function () {
+            if (!pulling) return;
+            pulling = false;
+
+            if (pullDistance > 50 && !isRefreshing) {
+                isRefreshing = true;
+                pullIndicator.style.transform = "translateY(60px)";
+                pullIndicator.classList.add("is-refreshing");
+                pullText.textContent = "Refreshing...";
+
+                setTimeout(function () {
+                    pullIndicator.classList.remove("is-visible", "is-ready", "is-refreshing");
+                    pullIndicator.style.transform = "";
+                    pullText.textContent = "Pull down to refresh";
+                    isRefreshing = false;
+
+                    const newItem = document.createElement("div");
+                    newItem.className = "pull-item";
+                    newItem.innerHTML = "<strong>Just now:</strong> Refreshed at " + new Date().toLocaleTimeString() + " — 2 new updates arrived.";
+                    pullContent.insertBefore(newItem, pullContent.firstChild);
+                }, 1400);
+            } else {
+                pullIndicator.classList.remove("is-visible", "is-ready");
+                pullIndicator.style.transform = "";
+            }
+            pullDistance = 0;
+        });
+
+        const ratingFills = document.querySelectorAll(".rating-bar-fill");
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    const pct = entry.target.dataset.pct;
+                    setTimeout(function () {
+                        entry.target.style.width = pct + "%";
+                    }, 200);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        ratingFills.forEach(function (fill) {
+            observer.observe(fill);
+        });
+
+        if (!("ontouchstart" in window)) {
+            const tip = document.createElement("div");
+            tip.style.cssText = "font-size:11px;color:#9ca3af;text-align:center;margin-top:6px;font-weight:600;";
+            tip.textContent = "Pull-to-refresh needs touch — try on a phone or use DevTools device mode";
+            document.querySelector(".pull-refresh-demo").parentElement.appendChild(tip);
+        }
+    </script>
+</body>
+</html>

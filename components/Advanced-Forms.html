@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Forms | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .multi-select {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid #D9ECEF;
+            border-radius: 12px;
+            padding: 8px 40px 8px 10px;
+            cursor: pointer;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .multi-select:hover {
+            background: #fafbfc;
+        }
+
+        .multi-select.is-open {
+            border-color: #19A6AF;
+            background: #ffffff;
+        }
+
+        .multi-select-caret {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            border-right: 2px solid #6b7280;
+            border-bottom: 2px solid #6b7280;
+            transform: translateY(-70%) rotate(45deg);
+            pointer-events: none;
+            transition: transform 0.2s ease;
+        }
+
+        .multi-select.is-open .multi-select-caret {
+            transform: translateY(-30%) rotate(-135deg);
+        }
+
+        .multi-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: #e6f7f8;
+            color: #0d8387;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+
+        .multi-tag-close {
+            width: 14px;
+            height: 14px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(13, 131, 135, 0.15);
+            color: #0d8387;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            padding: 0;
+            transition: background-color 0.2s ease;
+        }
+
+        .multi-tag-close:hover {
+            background: rgba(13, 131, 135, 0.3);
+        }
+
+        .multi-placeholder {
+            color: #a0aec0;
+            font-size: 14px;
+            padding: 2px 4px;
+        }
+
+        .multi-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            max-height: 220px;
+            overflow-y: auto;
+            padding: 4px;
+            display: none;
+            z-index: 50;
+        }
+
+        .multi-select.is-open .multi-menu {
+            display: block;
+        }
+
+        .multi-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            font-size: 13px;
+            color: #374151;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .multi-option:hover {
+            background: #f1f5f9;
+        }
+
+        .multi-option-check {
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 4px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .multi-option-check::after {
+            content: "";
+            width: 4px;
+            height: 8px;
+            border: solid #ffffff;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg) translate(-1px, -1px) scale(0);
+            transition: transform 0.15s ease;
+            margin-bottom: 2px;
+        }
+
+        .multi-option.is-selected .multi-option-check {
+            background: #19A6AF;
+            border-color: #19A6AF;
+        }
+
+        .multi-option.is-selected .multi-option-check::after {
+            transform: rotate(45deg) translate(-1px, -1px) scale(1);
+        }
+
+        .phone-field {
+            display: flex;
+            background: #ffffff;
+            border: 1px solid #D9ECEF;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.2s ease;
+        }
+
+        .phone-field:focus-within {
+            border-color: #19A6AF;
+        }
+
+        .phone-field select {
+            border: none;
+            background: #f7f9fb;
+            padding: 12px 8px;
+            font-size: 14px;
+            color: #374151;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            border-right: 1px solid #e5e7eb;
+            flex-shrink: 0;
+        }
+
+        .phone-field input {
+            flex: 1;
+            border: none;
+            padding: 12px 14px;
+            font-size: 15px;
+            color: #212529;
+            outline: none;
+            background: transparent;
+            min-width: 0;
+        }
+
+        .phone-field input::placeholder {
+            color: #a0aec0;
+        }
+
+        .currency-field {
+            display: flex;
+            background: #ffffff;
+            border: 1px solid #D9ECEF;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.2s ease;
+        }
+
+        .currency-field:focus-within {
+            border-color: #19A6AF;
+        }
+
+        .currency-symbol {
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            background: #f7f9fb;
+            color: #6b7280;
+            font-weight: 700;
+            font-size: 14px;
+            border-right: 1px solid #e5e7eb;
+        }
+
+        .currency-field input {
+            flex: 1;
+            border: none;
+            padding: 12px 14px;
+            font-size: 15px;
+            color: #212529;
+            outline: none;
+            background: transparent;
+            min-width: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .autocomplete {
+            position: relative;
+        }
+
+        .autocomplete input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #D9ECEF;
+            border-radius: 12px;
+            background: #ffffff;
+            font-size: 14px;
+            color: #212529;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .autocomplete input:focus {
+            border-color: #19A6AF;
+        }
+
+        .autocomplete-list {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 4px;
+            display: none;
+            z-index: 50;
+        }
+
+        .autocomplete-list.is-open {
+            display: block;
+        }
+
+        .autocomplete-item {
+            padding: 9px 12px;
+            font-size: 13px;
+            color: #374151;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .autocomplete-item:hover,
+        .autocomplete-item.is-highlighted {
+            background: #f1f5f9;
+            color: #19A6AF;
+        }
+
+        .autocomplete-item em {
+            font-style: normal;
+            font-weight: 700;
+            color: #19A6AF;
+        }
+
+        .strength-meter {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .strength-bar {
+            flex: 1;
+            height: 5px;
+            border-radius: 3px;
+            background: #e5e7eb;
+            transition: background-color 0.3s ease;
+        }
+
+        .strength-bar.is-weak {
+            background: #d32f2f;
+        }
+
+        .strength-bar.is-medium {
+            background: #f0ad00;
+        }
+
+        .strength-bar.is-strong {
+            background: #4bb543;
+        }
+
+        .strength-text {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .otp-like {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .otp-like-cell {
+            width: 32px;
+            height: 42px;
+            border: 1px solid #D9ECEF;
+            border-radius: 8px;
+            background: #ffffff;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: #212529;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .otp-like-cell:focus {
+            border-color: #19A6AF;
+        }
+
+        .otp-like-sep {
+            color: #cbd5e1;
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 4px;
+        }
+
+        .rating-input {
+            display: inline-flex;
+            gap: 4px;
+            font-size: 26px;
+        }
+
+        .rating-input .star {
+            color: #d1d5db;
+            cursor: pointer;
+            transition: color 0.15s ease, transform 0.15s ease;
+            user-select: none;
+        }
+
+        .rating-input .star.is-filled {
+            color: #f0ad00;
+        }
+
+        .rating-input .star:hover {
+            transform: scale(1.15);
+        }
+
+        .range-double {
+            position: relative;
+            height: 40px;
+            display: flex;
+            align-items: center;
+        }
+
+        .range-double-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 6px;
+            border-radius: 4px;
+            background: #e5e7eb;
+        }
+
+        .range-double-fill {
+            position: absolute;
+            height: 6px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+        }
+
+        .range-double input[type="range"] {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 6px;
+            background: transparent;
+            pointer-events: none;
+            appearance: none;
+            -webkit-appearance: none;
+            outline: none;
+        }
+
+        .range-double input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #4361ee;
+            cursor: pointer;
+            pointer-events: auto;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .range-double input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #4361ee;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        .range-double-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .rating-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .rating-chip {
+            padding: 8px 16px;
+            border: 1px solid #D9ECEF;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .rating-chip:hover {
+            border-color: #19A6AF;
+            color: #19A6AF;
+        }
+
+        .rating-chip.is-selected {
+            background: #19A6AF;
+            color: #ffffff;
+            border-color: #19A6AF;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=star&display=block">
+<style>
+
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Multi-Select Dropdown</span>
+        <div class="multi-select" id="multiSelect">
+            <span class="multi-placeholder" id="multiPlaceholder">Choose options</span>
+            <div class="multi-tag-list" id="multiTagList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            <div class="multi-select-caret"></div>
+            <div class="multi-menu" id="multiMenu">
+                <div class="multi-option" data-value="mumbai">
+                    <span class="multi-option-check"></span> Mumbai
+                </div>
+                <div class="multi-option" data-value="delhi">
+                    <span class="multi-option-check"></span> Delhi
+                </div>
+                <div class="multi-option" data-value="bengaluru">
+                    <span class="multi-option-check"></span> Bengaluru
+                </div>
+                <div class="multi-option" data-value="chennai">
+                    <span class="multi-option-check"></span> Chennai
+                </div>
+                <div class="multi-option" data-value="kolkata">
+                    <span class="multi-option-check"></span> Kolkata
+                </div>
+                <div class="multi-option" data-value="pune">
+                    <span class="multi-option-check"></span> Pune
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Phone with Country Code</span>
+        <div class="phone-field">
+            <select>
+                <option>+91</option>
+                <option>+1</option>
+                <option>+44</option>
+                <option>+971</option>
+                <option>+65</option>
+            </select>
+            <input type="tel" placeholder="98765 43210" maxlength="10">
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Currency Input</span>
+        <div class="currency-field">
+            <span class="currency-symbol">₹</span>
+            <input type="text" id="currencyInput" placeholder="0.00" inputmode="decimal">
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Autocomplete / Search Suggestions</span>
+        <div class="autocomplete" id="autocomplete">
+            <input type="text" id="autocompleteInput" placeholder="Search cities...">
+            <div class="autocomplete-list" id="autocompleteList">
+                <div class="autocomplete-item" data-value="Mumbai">Mumbai</div>
+                <div class="autocomplete-item" data-value="Delhi">Delhi</div>
+                <div class="autocomplete-item" data-value="Bengaluru">Bengaluru</div>
+                <div class="autocomplete-item" data-value="Chennai">Chennai</div>
+                <div class="autocomplete-item" data-value="Kolkata">Kolkata</div>
+                <div class="autocomplete-item" data-value="Pune">Pune</div>
+                <div class="autocomplete-item" data-value="Ahmedabad">Ahmedabad</div>
+                <div class="autocomplete-item" data-value="Hyderabad">Hyderabad</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Password Strength Meter</span>
+        <input type="password" id="strengthPassword" placeholder="Enter a password" style="width:100%;padding:12px 14px;border:1px solid #D9ECEF;border-radius:12px;font-size:14px;outline:none;background:#ffffff;">
+        <div class="strength-meter">
+            <div class="strength-bar" id="strengthBar1"></div>
+            <div class="strength-bar" id="strengthBar2"></div>
+            <div class="strength-bar" id="strengthBar3"></div>
+            <div class="strength-bar" id="strengthBar4"></div>
+        </div>
+        <span class="strength-text" id="strengthText">Enter a password</span>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Grouped Number Input</span>
+        <div class="otp-like">
+            <input type="text" class="otp-like-cell" maxlength="3" inputmode="numeric" value="987">
+            <span class="otp-like-sep">·</span>
+            <input type="text" class="otp-like-cell" maxlength="3" inputmode="numeric" value="654">
+            <span class="otp-like-sep">·</span>
+            <input type="text" class="otp-like-cell" maxlength="4" inputmode="numeric" value="3210">
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Interactive Rating</span>
+        <div class="rating-input" id="ratingInput">
+            <span class="star" data-value="1"><span class="msf" aria-hidden="true">star</span></span>
+            <span class="star" data-value="2"><span class="msf" aria-hidden="true">star</span></span>
+            <span class="star" data-value="3"><span class="msf" aria-hidden="true">star</span></span>
+            <span class="star" data-value="4"><span class="msf" aria-hidden="true">star</span></span>
+            <span class="star" data-value="5"><span class="msf" aria-hidden="true">star</span></span>
+        </div>
+        <span style="font-size:12px;color:#6b7280;" id="ratingLabel">Tap a star to rate</span>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Dual Range Slider</span>
+        <div class="range-double">
+            <div class="range-double-track"></div>
+            <div class="range-double-fill" id="rangeFill" style="left:25%;right:25%;"></div>
+            <input type="range" id="rangeMin" min="0" max="100" value="25">
+            <input type="range" id="rangeMax" min="0" max="100" value="75">
+        </div>
+        <div class="range-double-labels">
+            <span>Min: <span id="rangeMinLabel">25</span></span>
+            <span>Max: <span id="rangeMaxLabel">75</span></span>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Rating Chips (Stars)</span>
+        <div class="rating-chips" id="ratingChips">
+            <button class="rating-chip" data-value="1">1 <span class="msf" aria-hidden="true">star</span></button>
+            <button class="rating-chip" data-value="2">2 <span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span></button>
+            <button class="rating-chip" data-value="3">3 <span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span></button>
+            <button class="rating-chip is-selected" data-value="4">4 <span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span></button>
+            <button class="rating-chip" data-value="5">5 <span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span><span class="msf" aria-hidden="true">star</span></button>
+        </div>
+    </div>
+
+    <script>
+        const multiSelect = document.getElementById("multiSelect");
+        const multiPlaceholder = document.getElementById("multiPlaceholder");
+        const multiTagList = document.getElementById("multiTagList");
+        const multiMenu = document.getElementById("multiMenu");
+        const selectedItems = new Set();
+
+        function renderMultiTags() {
+            multiTagList.innerHTML = "";
+            selectedItems.forEach(function (value) {
+                const tag = document.createElement("span");
+                tag.className = "multi-tag";
+                tag.innerHTML = value.charAt(0).toUpperCase() + value.slice(1) +
+                    '<button class="multi-tag-close" data-value="' + value + '">×</button>';
+                multiTagList.appendChild(tag);
+            });
+            multiPlaceholder.style.display = selectedItems.size === 0 ? "block" : "none";
+        }
+
+        multiSelect.addEventListener("click", function (e) {
+            if (e.target.closest(".multi-tag-close")) {
+                const value = e.target.getAttribute("data-value");
+                selectedItems.delete(value);
+                document.querySelectorAll('.multi-option[data-value="' + value + '"]').forEach(function (opt) {
+                    opt.classList.remove("is-selected");
+                });
+                renderMultiTags();
+                e.stopPropagation();
+                return;
+            }
+            if (!e.target.closest(".multi-menu")) {
+                multiSelect.classList.toggle("is-open");
+            }
+        });
+
+        document.querySelectorAll(".multi-option").forEach(function (opt) {
+            opt.addEventListener("click", function (e) {
+                e.stopPropagation();
+                const value = opt.getAttribute("data-value");
+                if (selectedItems.has(value)) {
+                    selectedItems.delete(value);
+                    opt.classList.remove("is-selected");
+                } else {
+                    selectedItems.add(value);
+                    opt.classList.add("is-selected");
+                }
+                renderMultiTags();
+            });
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!multiSelect.contains(e.target)) {
+                multiSelect.classList.remove("is-open");
+            }
+        });
+
+        const currencyInput = document.getElementById("currencyInput");
+        currencyInput.addEventListener("input", function () {
+            let value = this.value.replace(/[^0-9.]/g, "");
+            const parts = value.split(".");
+            if (parts.length > 2) value = parts[0] + "." + parts.slice(1).join("");
+            if (parts[1] && parts[1].length > 2) value = parts[0] + "." + parts[1].slice(0, 2);
+            const num = parseFloat(value);
+            if (!isNaN(num) && value !== "") {
+                this.value = num.toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+            }
+        });
+
+        const autocomplete = document.getElementById("autocomplete");
+        const autocompleteInput = document.getElementById("autocompleteInput");
+        const autocompleteList = document.getElementById("autocompleteList");
+        const allItems = Array.from(autocompleteList.querySelectorAll(".autocomplete-item"));
+        let highlighted = -1;
+
+        function filterItems(query) {
+            const q = query.toLowerCase();
+            let visibleCount = 0;
+            allItems.forEach(function (item) {
+                const text = item.getAttribute("data-value").toLowerCase();
+                if (text.includes(q) || q === "") {
+                    item.style.display = "block";
+                    visibleCount++;
+                } else {
+                    item.style.display = "none";
+                }
+            });
+            autocompleteList.classList.toggle("is-open", visibleCount > 0 && q !== "");
+            highlighted = -1;
+        }
+
+        autocompleteInput.addEventListener("focus", function () {
+            filterItems(this.value);
+        });
+
+        autocompleteInput.addEventListener("input", function () {
+            filterItems(this.value);
+        });
+
+        autocompleteInput.addEventListener("keydown", function (e) {
+            const visible = allItems.filter(function (i) { return i.style.display !== "none"; });
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                highlighted = Math.min(highlighted + 1, visible.length - 1);
+                updateHighlight(visible);
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                highlighted = Math.max(highlighted - 1, 0);
+                updateHighlight(visible);
+            } else if (e.key === "Enter" && highlighted >= 0) {
+                e.preventDefault();
+                autocompleteInput.value = visible[highlighted].getAttribute("data-value");
+                autocompleteList.classList.remove("is-open");
+            }
+        });
+
+        function updateHighlight(visible) {
+            allItems.forEach(function (i) { i.classList.remove("is-highlighted"); });
+            if (visible[highlighted]) visible[highlighted].classList.add("is-highlighted");
+        }
+
+        allItems.forEach(function (item) {
+            item.addEventListener("click", function () {
+                autocompleteInput.value = item.getAttribute("data-value");
+                autocompleteList.classList.remove("is-open");
+            });
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!autocomplete.contains(e.target)) {
+                autocompleteList.classList.remove("is-open");
+            }
+        });
+
+        const strengthPassword = document.getElementById("strengthPassword");
+        const strengthBars = [
+            document.getElementById("strengthBar1"),
+            document.getElementById("strengthBar2"),
+            document.getElementById("strengthBar3"),
+            document.getElementById("strengthBar4")
+        ];
+        const strengthText = document.getElementById("strengthText");
+
+        strengthPassword.addEventListener("input", function () {
+            const val = this.value;
+            let score = 0;
+            if (val.length >= 6) score++;
+            if (val.length >= 10) score++;
+            if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+            if (/\d/.test(val)) score++;
+            if (/[^A-Za-z0-9]/.test(val)) score++;
+
+            const level = Math.min(Math.floor(score / 1.5), 4);
+            strengthBars.forEach(function (bar, i) {
+                bar.className = "strength-bar";
+                if (i < level) {
+                    if (level <= 1) bar.classList.add("is-weak");
+                    else if (level <= 3) bar.classList.add("is-medium");
+                    else bar.classList.add("is-strong");
+                }
+            });
+
+            if (val === "") {
+                strengthText.textContent = "Enter a password";
+                strengthText.style.color = "#6b7280";
+            } else if (level <= 1) {
+                strengthText.textContent = "Weak password";
+                strengthText.style.color = "#d32f2f";
+            } else if (level <= 3) {
+                strengthText.textContent = "Medium strength";
+                strengthText.style.color = "#c88a00";
+            } else {
+                strengthText.textContent = "Strong password";
+                strengthText.style.color = "#2e7d32";
+            }
+        });
+
+        const stars = document.querySelectorAll("#ratingInput .star");
+        const ratingLabel = document.getElementById("ratingLabel");
+
+        stars.forEach(function (star) {
+            star.addEventListener("mouseenter", function () {
+                const value = Number(star.dataset.value);
+                stars.forEach(function (s) {
+                    s.classList.toggle("is-filled", Number(s.dataset.value) <= value);
+                });
+            });
+            star.addEventListener("click", function () {
+                const value = Number(star.dataset.value);
+                ratingLabel.textContent = "You rated " + value + " out of 5";
+            });
+        });
+
+        document.getElementById("ratingInput").addEventListener("mouseleave", function () {
+            stars.forEach(function (s) { s.classList.remove("is-filled"); });
+        });
+
+        const rangeMin = document.getElementById("rangeMin");
+        const rangeMax = document.getElementById("rangeMax");
+        const rangeFill = document.getElementById("rangeFill");
+        const rangeMinLabel = document.getElementById("rangeMinLabel");
+        const rangeMaxLabel = document.getElementById("rangeMaxLabel");
+
+        function updateRange() {
+            let min = Number(rangeMin.value);
+            let max = Number(rangeMax.value);
+            if (min > max - 5) {
+                if (document.activeElement === rangeMin) {
+                    min = max - 5;
+                    rangeMin.value = min;
+                } else {
+                    max = min + 5;
+                    rangeMax.value = max;
+                }
+            }
+            rangeFill.style.left = min + "%";
+            rangeFill.style.right = (100 - max) + "%";
+            rangeMinLabel.textContent = min;
+            rangeMaxLabel.textContent = max;
+        }
+
+        rangeMin.addEventListener("input", updateRange);
+        rangeMax.addEventListener("input", updateRange);
+        updateRange();
+
+        document.querySelectorAll("#ratingChips .rating-chip").forEach(function (chip) {
+            chip.addEventListener("click", function () {
+                document.querySelectorAll("#ratingChips .rating-chip").forEach(function (c) {
+                    c.classList.remove("is-selected");
+                });
+                chip.classList.add("is-selected");
+            });
+        });
+    </script>
+</body>
+</html>

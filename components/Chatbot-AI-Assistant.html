@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot / AI Assistant | Component</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            font-family: sans-serif;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .chatbot {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .chatbot-fab {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 24px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(67, 97, 238, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+
+        .chatbot-fab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(67, 97, 238, 0.5);
+        }
+
+        .chatbot-fab:active {
+            transform: scale(0.96);
+        }
+
+        .chatbot-fab-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #d32f2f;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+        }
+
+        .chatbot-fab.is-open {
+            transform: rotate(90deg);
+        }
+
+        .chatbot-panel {
+            width: 360px;
+            max-width: calc(100vw - 40px);
+            height: 560px;
+            max-height: calc(100vh - 100px);
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            transform-origin: bottom right;
+        }
+
+        .chatbot-panel.is-open {
+            display: flex;
+            animation: chatOpen 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes chatOpen {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .chat-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .chat-head-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .chat-head-online {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4bb543;
+            border: 2px solid #4361ee;
+        }
+
+        .chat-head-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-head-name {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .chat-head-status {
+            font-size: 11px;
+            opacity: 0.85;
+            margin-top: 1px;
+        }
+
+        .chat-head-close {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease;
+        }
+
+        .chat-head-close:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #f7f9fb;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            scroll-behavior: smooth;
+        }
+
+        .chat-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-body::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .chat-welcome {
+            text-align: center;
+            padding: 18px 12px;
+        }
+
+        .chat-welcome-icon {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(67, 97, 238, 0.25);
+        }
+
+        .chat-welcome-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+
+        .chat-welcome-text {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.5;
+            max-width: 260px;
+            margin: 0 auto;
+        }
+
+        .msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            font-size: 13px;
+            line-height: 1.45;
+            border-radius: 16px;
+            word-wrap: break-word;
+            animation: msgIn 0.25s ease;
+        }
+
+        @keyframes msgIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .msg-bot {
+            align-self: flex-start;
+            background: #ffffff;
+            color: #212529;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .msg-user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 1px 3px rgba(67, 97, 238, 0.25);
+        }
+
+        .msg-meta {
+            display: block;
+            font-size: 10px;
+            margin-top: 4px;
+            opacity: 0.6;
+        }
+
+        .msg-user .msg-meta {
+            color: rgba(255, 255, 255, 0.85);
+            text-align: right;
+        }
+
+        .typing {
+            align-self: flex-start;
+            background: #ffffff;
+            border-bottom-left-radius: 4px;
+            padding: 12px 16px;
+            display: inline-flex;
+            gap: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .typing span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            animation: typingBounce 1.4s ease-in-out infinite;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+            30% {
+                transform: translateY(-5px);
+                opacity: 1;
+            }
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+            align-self: flex-start;
+            max-width: 85%;
+        }
+
+        .suggestion-chip {
+            padding: 7px 12px;
+            border: 1.5px solid rgba(67, 97, 238, 0.3);
+            border-radius: 999px;
+            background: #ffffff;
+            color: #4361ee;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .suggestion-chip:hover {
+            background: #4361ee;
+            color: #ffffff;
+            border-color: #4361ee;
+        }
+
+        .chat-input-wrap {
+            padding: 10px 12px 12px;
+            background: #ffffff;
+            border-top: 1px solid #f1f3f7;
+            flex-shrink: 0;
+        }
+
+        .chat-input-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding: 8px 10px 8px 14px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 22px;
+            background: #f7f9fb;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .chat-input-row:focus-within {
+            border-color: #4361ee;
+            background: #ffffff;
+        }
+
+        .chat-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            color: #212529;
+            outline: none;
+            resize: none;
+            max-height: 80px;
+            line-height: 1.4;
+            font-family: inherit;
+            padding: 4px 0;
+        }
+
+        .chat-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .chat-send {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+
+        .chat-send:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .chat-send:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .chat-foot {
+            text-align: center;
+            font-size: 10px;
+            color: #9ca3af;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .msg-bubble-wrap {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+            max-width: 85%;
+        }
+
+        .msg-bubble-wrap.msg-user-wrap {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .msg-bubble-wrap.msg-bot-wrap {
+            align-self: flex-start;
+        }
+
+        .msg-mini-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+            margin-bottom: 4px;
+        }
+
+        .msg-bot-wrap .msg-mini-avatar {
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+        }
+
+        .msg-user-wrap .msg-mini-avatar {
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=card_giftcard,chat,confirmation_number,person,smart_toy,target,upload,waving_hand&display=block">
+<style>
+
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <span class="demo-title">Chatbot / AI Assistant</span>
+
+    <div class="chatbot">
+        <div class="chatbot-panel" id="chatPanel">
+            <div class="chat-head">
+                <div class="chat-head-avatar">
+                    <span class="ms" aria-hidden="true">smart_toy</span>
+                    <span class="chat-head-online"></span>
+                </div>
+                <div class="chat-head-info">
+                    <div class="chat-head-name">Campaign Assistant</div>
+                    <div class="chat-head-status" id="chatStatus">Online · replies instantly</div>
+                </div>
+                <button class="chat-head-close" id="chatClose" aria-label="Close">×</button>
+            </div>
+
+            <div class="chat-body" id="chatBody">
+                <div class="chat-welcome">
+                    <div class="chat-welcome-icon"><span class="ms" aria-hidden="true">waving_hand</span></div>
+                    <div class="chat-welcome-title">Hi Ashish!</div>
+                    <div class="chat-welcome-text">I can help you with rewards, bills, and targets. What would you like to know?</div>
+                </div>
+            </div>
+
+            <div class="chat-input-wrap">
+                <div class="chat-input-row">
+                    <textarea class="chat-input" id="chatInput" placeholder="Ask me anything..." rows="1"></textarea>
+                    <button class="chat-send" id="chatSend" disabled>↑</button>
+                </div>
+                <div class="chat-foot">Powered by Campaign AI · Always learning</div>
+            </div>
+        </div>
+
+        <button class="chatbot-fab" id="chatFab" aria-label="Open chat">
+            <span id="fabIcon"><span class="ms" aria-hidden="true">chat</span></span>
+            <span class="chatbot-fab-badge" id="fabBadge">1</span>
+        </button>
+    </div>
+
+    <script>
+        const chatFab = document.getElementById("chatFab");
+        const chatPanel = document.getElementById("chatPanel");
+        const chatClose = document.getElementById("chatClose");
+        const chatBody = document.getElementById("chatBody");
+        const chatInput = document.getElementById("chatInput");
+        const chatSend = document.getElementById("chatSend");
+        const chatStatus = document.getElementById("chatStatus");
+        const fabIcon = document.getElementById("fabIcon");
+        const fabBadge = document.getElementById("fabBadge");
+
+        const knowledge = {
+            "reward": {
+                answer: "You have <strong>₹5,000</strong> in total winnings across <strong>7 vouchers</strong>. You can view them in the My Winnings section.",
+                suggestions: ["How do I redeem?", "When do they expire?"]
+            },
+            "voucher": {
+                answer: "Your most recent voucher is an <strong>Amazon Pay Voucher worth ₹100</strong>, valid till 28 Oct 2026. Two more vouchers are still active.",
+                suggestions: ["Show all vouchers", "Redeem now"]
+            },
+            "target": {
+                answer: "You've achieved <strong>72%</strong> of your NARTD target and <strong>45%</strong> of your Juice target. Keep going — you're closer than you think! <span class=ms>target</span>",
+                suggestions: ["View full targets", "How to improve?"]
+            },
+            "bill": {
+                answer: "Upload a clear photo of your purchase bill and we'll verify it within 24 hours. Points are credited after verification.",
+                suggestions: ["Upload now", "Why was mine rejected?"]
+            },
+            "redeem": {
+                answer: "To redeem a voucher: go to <strong>My Winnings</strong>, tap the active voucher, and follow the brand's instructions. Some brands redirect to their own website.",
+                suggestions: ["Open My Winnings", "Which brands?"]
+            },
+            "help": {
+                answer: "I can help with: <span class=ms>card_giftcard</span> rewards · <span class=ms>target</span> targets · <span class=ms>upload</span> bills · <span class=ms>confirmation_number</span> vouchers · <span class=ms>person</span> account. Just ask me anything.",
+                suggestions: ["My rewards", "My targets", "Upload a bill"]
+            },
+            "account": {
+                answer: "You're logged in as <strong>Ashish Kumar</strong> (Ashish@example.com). Manage your profile from the Settings page.",
+                suggestions: ["Open settings", "Sign out"]
+            }
+        };
+
+        const fallback = {
+            answer: "I'm not sure I understood that. Try asking about <strong>rewards</strong>, <strong>targets</strong>, <strong>bills</strong>, or <strong>vouchers</strong>.",
+            suggestions: ["What can you do?", "My rewards", "My targets"]
+        };
+
+        const initialSuggestions = ["What can you do?", "My rewards", "My targets"];
+
+        function getTime() {
+            const now = new Date();
+            let hours = now.getHours();
+            const mins = String(now.getMinutes()).padStart(2, "0");
+            const ampm = hours >= 12 ? "PM" : "AM";
+            hours = hours % 12 || 12;
+            return hours + ":" + mins + " " + ampm;
+        }
+
+        function scrollToBottom() {
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function addMessage(text, isUser) {
+            const wrap = document.createElement("div");
+            wrap.className = "msg-bubble-wrap " + (isUser ? "msg-user-wrap" : "msg-bot-wrap");
+
+            const avatar = document.createElement("div");
+            avatar.className = "msg-mini-avatar";
+            avatar.innerHTML = isUser ? "You" : "<span class=ms>smart_toy</span>";
+
+            const bubble = document.createElement("div");
+            bubble.className = "msg " + (isUser ? "msg-user" : "msg-bot");
+            bubble.innerHTML = text + '<span class="msg-meta">' + getTime() + "</span>";
+
+            wrap.appendChild(avatar);
+            wrap.appendChild(bubble);
+            chatBody.appendChild(wrap);
+            scrollToBottom();
+        }
+
+        function addTyping() {
+            const typing = document.createElement("div");
+            typing.className = "typing";
+            typing.id = "typingIndicator";
+            typing.innerHTML = "<span></span><span></span><span></span>";
+            chatBody.appendChild(typing);
+            scrollToBottom();
+            return typing;
+        }
+
+        function removeTyping() {
+            const typing = document.getElementById("typingIndicator");
+            if (typing) typing.remove();
+        }
+
+        function addSuggestions(suggestions) {
+            const existing = chatBody.querySelector(".suggestions");
+            if (existing) existing.remove();
+
+            const wrap = document.createElement("div");
+            wrap.className = "suggestions";
+            suggestions.forEach(function (text) {
+                const chip = document.createElement("button");
+                chip.className = "suggestion-chip";
+                chip.textContent = text;
+                chip.addEventListener("click", function () {
+                    wrap.remove();
+                    sendMessage(text);
+                });
+                wrap.appendChild(chip);
+            });
+            chatBody.appendChild(wrap);
+            scrollToBottom();
+        }
+
+        function findAnswer(query) {
+            const q = query.toLowerCase();
+            for (const key in knowledge) {
+                if (q.includes(key)) return knowledge[key];
+            }
+            return fallback;
+        }
+
+        function sendMessage(overrideText) {
+            const text = (overrideText || chatInput.value).trim();
+            if (!text) return;
+
+            addMessage(text, true);
+            chatInput.value = "";
+            chatInput.style.height = "auto";
+            updateSendBtn();
+
+            const existing = chatBody.querySelector(".suggestions");
+            if (existing) existing.remove();
+
+            const typing = addTyping();
+            chatStatus.textContent = "Typing...";
+
+            setTimeout(function () {
+                removeTyping();
+                chatStatus.textContent = "Online · replies instantly";
+                const reply = findAnswer(text);
+                addMessage(reply.answer, false);
+                addSuggestions(reply.suggestions);
+            }, 900 + Math.random() * 600);
+        }
+
+        function updateSendBtn() {
+            chatSend.disabled = chatInput.value.trim() === "";
+        }
+
+        function openChat() {
+            chatPanel.classList.add("is-open");
+            chatFab.classList.add("is-open");
+            fabIcon.textContent = "×";
+            fabBadge.style.display = "none";
+            chatInput.focus();
+            scrollToBottom();
+
+            setTimeout(function () {
+                if (chatBody.querySelectorAll(".msg-bubble-wrap").length === 0) {
+                    addSuggestions(initialSuggestions);
+                }
+            }, 300);
+        }
+
+        function closeChat() {
+            chatPanel.classList.remove("is-open");
+            chatFab.classList.remove("is-open");
+            fabIcon.innerHTML = "<span class=ms>chat</span>";
+        }
+
+        chatFab.addEventListener("click", function () {
+            if (chatPanel.classList.contains("is-open")) {
+                closeChat();
+            } else {
+                openChat();
+            }
+        });
+
+        chatClose.addEventListener("click", closeChat);
+
+        chatInput.addEventListener("input", function () {
+            this.style.height = "auto";
+            this.style.height = Math.min(this.scrollHeight, 80) + "px";
+            updateSendBtn();
+        });
+
+        chatInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                if (!chatSend.disabled) sendMessage();
+            }
+        });
+
+        chatSend.addEventListener("click", function () {
+            sendMessage();
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && chatPanel.classList.contains("is-open")) {
+                closeChat();
+            }
+        });
+    </script>
+</body>
+</html>

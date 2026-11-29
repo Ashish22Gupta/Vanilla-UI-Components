@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filters &amp; Sort | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-search {
+            position: relative;
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .filter-search input {
+            width: 100%;
+            padding: 9px 12px 9px 34px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f7f9fb;
+            font-size: 13px;
+            color: #212529;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .filter-search input:focus {
+            border-color: #4361ee;
+            background: #ffffff;
+        }
+
+        .filter-search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-size: 12px;
+            pointer-events: none;
+        }
+
+        .filter-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #374151;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover {
+            border-color: #4361ee;
+            color: #4361ee;
+        }
+
+        .filter-btn.is-active {
+            border-color: #4361ee;
+            background: rgba(67, 97, 238, 0.06);
+            color: #4361ee;
+        }
+
+        .filter-btn-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 9px;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .filter-btn .caret {
+            font-size: 9px;
+            color: #9ca3af;
+        }
+
+        .sort-wrap {
+            position: relative;
+        }
+
+        .sort-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 200px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+            padding: 6px;
+            display: none;
+            z-index: 50;
+        }
+
+        .sort-wrap.is-open .sort-menu {
+            display: block;
+        }
+
+        .sort-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            font-size: 13px;
+            color: #374151;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .sort-option:hover {
+            background: #f1f5f9;
+        }
+
+        .sort-option.is-active {
+            color: #4361ee;
+            font-weight: 700;
+            background: rgba(67, 97, 238, 0.06);
+        }
+
+        .sort-option-check {
+            color: #4361ee;
+            font-size: 13px;
+            opacity: 0;
+        }
+
+        .sort-option.is-active .sort-option-check {
+            opacity: 1;
+        }
+
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            min-height: 28px;
+        }
+
+        .active-filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #eef2f7;
+            color: #374151;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .active-filter-chip strong {
+            color: #212529;
+            font-weight: 700;
+        }
+
+        .active-filter-chip button {
+            width: 16px;
+            height: 16px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.1);
+            color: #374151;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            padding: 0;
+            transition: background-color 0.15s ease;
+        }
+
+        .active-filter-chip button:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .clear-all-btn {
+            padding: 4px 10px;
+            border: none;
+            background: transparent;
+            color: #d32f2f;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 999px;
+            transition: background-color 0.15s ease;
+        }
+
+        .clear-all-btn:hover {
+            background: #fef2f2;
+        }
+
+        .results-count {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .results-count strong {
+            color: #212529;
+            font-weight: 700;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 12px;
+        }
+
+        .result-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        .result-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .result-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .result-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .result-city {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 1px;
+        }
+
+        .result-points {
+            font-size: 12px;
+            font-weight: 700;
+            color: #4361ee;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .filter-panel-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .filter-panel-overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .filter-panel {
+            position: fixed;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 100%;
+            max-width: 380px;
+            background: #ffffff;
+            z-index: 101;
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-panel.is-open {
+            transform: translateX(0);
+        }
+
+        .filter-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .filter-panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .filter-panel-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            background: #f1f3f7;
+            color: #212529;
+            font-size: 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease;
+        }
+
+        .filter-panel-close:hover {
+            background: #e2e6ee;
+        }
+
+        .filter-panel-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .filter-group-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #212529;
+            margin-bottom: 10px;
+        }
+
+        .filter-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #374151;
+        }
+
+        .filter-option input {
+            width: 16px;
+            height: 16px;
+            accent-color: #4361ee;
+            cursor: pointer;
+        }
+
+        .filter-option-count {
+            margin-left: auto;
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .price-range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+            color: #6b7280;
+            margin-top: 6px;
+        }
+
+        .filter-panel-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-panel-btn {
+            flex: 1;
+            height: 42px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+        }
+
+        .filter-panel-btn-ghost {
+            background: #f1f3f7;
+            color: #212529;
+        }
+
+        .filter-panel-btn-primary {
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+        }
+
+        .no-results {
+            display: none;
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .no-results.is-visible {
+            display: block;
+        }
+
+        .no-results-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: #f1f3f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            opacity: 0.8;
+        }
+
+        .no-results-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+
+        .no-results-text {
+            font-size: 13px;
+            color: #6b7280;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=check,inbox,search&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Filter Bar &amp; Results</span>
+
+        <div class="filter-bar">
+            <div class="filter-search">
+                <span class="filter-search-icon"><span class="ms" aria-hidden="true">search</span></span>
+                <input type="text" id="searchInput" placeholder="Search retailer or city...">
+            </div>
+
+            <button class="filter-btn" id="filterBtn">
+                Filters
+                <span class="filter-btn-count" id="filterCount" style="display:none;">0</span>
+            </button>
+
+            <div class="sort-wrap" id="sortWrap">
+                <button class="filter-btn" id="sortBtn">
+                    <span id="sortLabel">Sort</span>
+                    <span class="caret">▾</span>
+                </button>
+                <div class="sort-menu">
+                    <div class="sort-option is-active" data-sort="relevance">
+                        <span>Relevance</span>
+                        <span class="sort-option-check"><span class="ms" aria-hidden="true">check</span></span>
+                    </div>
+                    <div class="sort-option" data-sort="name-asc">
+                        <span>Name (A–Z)</span>
+                        <span class="sort-option-check"><span class="ms" aria-hidden="true">check</span></span>
+                    </div>
+                    <div class="sort-option" data-sort="name-desc">
+                        <span>Name (Z–A)</span>
+                        <span class="sort-option-check"><span class="ms" aria-hidden="true">check</span></span>
+                    </div>
+                    <div class="sort-option" data-sort="points-desc">
+                        <span>Points (High → Low)</span>
+                        <span class="sort-option-check"><span class="ms" aria-hidden="true">check</span></span>
+                    </div>
+                    <div class="sort-option" data-sort="points-asc">
+                        <span>Points (Low → High)</span>
+                        <span class="sort-option-check"><span class="ms" aria-hidden="true">check</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="active-filters" id="activeFilters"></div>
+        <div class="results-count">Showing <strong id="resultCount">0</strong> results</div>
+
+        <div class="results-grid" id="resultsGrid"></div>
+
+        <div class="no-results" id="noResults">
+            <div class="no-results-icon"><span class="ms" aria-hidden="true">inbox</span></div>
+            <div class="no-results-title">No results found</div>
+            <div class="no-results-text">Try adjusting your search or filters.</div>
+        </div>
+    </div>
+
+    <div class="filter-panel-overlay" id="filterPanelOverlay"></div>
+
+    <aside class="filter-panel" id="filterPanel">
+        <div class="filter-panel-header">
+            <span class="filter-panel-title">Filters</span>
+            <button class="filter-panel-close" id="filterPanelClose">×</button>
+        </div>
+
+        <div class="filter-panel-body">
+            <div>
+                <div class="filter-group-title">Status</div>
+                <div class="filter-options">
+                    <label class="filter-option">
+                        <input type="checkbox" name="status" value="enrolled" checked>
+                        Enrolled
+                        <span class="filter-option-count">3</span>
+                    </label>
+                    <label class="filter-option">
+                        <input type="checkbox" name="status" value="pending">
+                        Pending
+                        <span class="filter-option-count">2</span>
+                    </label>
+                    <label class="filter-option">
+                        <input type="checkbox" name="status" value="rejected">
+                        Rejected
+                        <span class="filter-option-count">1</span>
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <div class="filter-group-title">City</div>
+                <div class="filter-options">
+                    <label class="filter-option">
+                        <input type="checkbox" name="city" value="Pune">
+                        Pune
+                    </label>
+                    <label class="filter-option">
+                        <input type="checkbox" name="city" value="Mumbai">
+                        Mumbai
+                    </label>
+                    <label class="filter-option">
+                        <input type="checkbox" name="city" value="Delhi">
+                        Delhi
+                    </label>
+                    <label class="filter-option">
+                        <input type="checkbox" name="city" value="Bengaluru">
+                        Bengaluru
+                    </label>
+                    <label class="filter-option">
+                        <input type="checkbox" name="city" value="Ahmedabad">
+                        Ahmedabad
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <div class="filter-group-title">Minimum Points</div>
+                <input type="range" id="pointsRange" min="0" max="500" value="0" step="10" style="width:100%;accent-color:#4361ee;">
+                <div class="price-range-labels">
+                    <span>0</span>
+                    <span id="pointsValueLabel">0+</span>
+                    <span>500</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-panel-footer">
+            <button class="filter-panel-btn filter-panel-btn-ghost" id="clearFiltersBtn">Clear all</button>
+            <button class="filter-panel-btn filter-panel-btn-primary" id="applyFiltersBtn">Apply filters</button>
+        </div>
+    </aside>
+
+    <script>
+        const allRetailers = [
+            { id: 1, name: "Shivam Kirana Store", city: "Pune", status: "enrolled", points: 120 },
+            { id: 2, name: "Mangesh General Store", city: "Mumbai", status: "enrolled", points: 85 },
+            { id: 3, name: "Sai Traders & Cold Drinks", city: "Mumbai", status: "pending", points: 0 },
+            { id: 4, name: "Patel Super Market", city: "Ahmedabad", status: "enrolled", points: 210 },
+            { id: 5, name: "Anand Provision Store", city: "Delhi", status: "rejected", points: 0 },
+            { id: 6, name: "Kohli Brothers Grocers", city: "Bengaluru", status: "pending", points: 45 }
+        ];
+
+        let searchQuery = "";
+        let selectedStatus = new Set(["enrolled"]);
+        let selectedCities = new Set();
+        let minPoints = 0;
+        let sortBy = "relevance";
+
+        const searchInput = document.getElementById("searchInput");
+        const resultsGrid = document.getElementById("resultsGrid");
+        const resultCount = document.getElementById("resultCount");
+        const activeFilters = document.getElementById("activeFilters");
+        const noResults = document.getElementById("noResults");
+        const filterCount = document.getElementById("filterCount");
+        const sortWrap = document.getElementById("sortWrap");
+        const sortBtn = document.getElementById("sortBtn");
+        const sortLabel = document.getElementById("sortLabel");
+
+        function getStatusClass(status) {
+            return "status-" + status;
+        }
+
+        function getInitials(name) {
+            return name.split(" ").map(function (w) { return w.charAt(0); }).slice(0, 2).join("").toUpperCase();
+        }
+
+        function filterResults() {
+            let filtered = allRetailers.filter(function (r) {
+                const matchSearch = searchQuery === "" ||
+                    r.name.toLowerCase().includes(searchQuery) ||
+                    r.city.toLowerCase().includes(searchQuery);
+                const matchStatus = selectedStatus.size === 0 || selectedStatus.has(r.status);
+                const matchCity = selectedCities.size === 0 || selectedCities.has(r.city);
+                const matchPoints = r.points >= minPoints;
+                return matchSearch && matchStatus && matchCity && matchPoints;
+            });
+
+            if (sortBy === "name-asc") {
+                filtered.sort(function (a, b) { return a.name.localeCompare(b.name); });
+            } else if (sortBy === "name-desc") {
+                filtered.sort(function (a, b) { return b.name.localeCompare(a.name); });
+            } else if (sortBy === "points-desc") {
+                filtered.sort(function (a, b) { return b.points - a.points; });
+            } else if (sortBy === "points-asc") {
+                filtered.sort(function (a, b) { return a.points - b.points; });
+            }
+
+            return filtered;
+        }
+
+        function renderResults() {
+            const filtered = filterResults();
+            resultsGrid.innerHTML = "";
+
+            filtered.forEach(function (r) {
+                const card = document.createElement("div");
+                card.className = "result-card";
+                card.innerHTML =
+                    '<div class="result-avatar">' + getInitials(r.name) + "</div>" +
+                    '<div class="result-info">' +
+                    '<div class="result-name">' + r.name + "</div>" +
+                    '<div class="result-city">' + r.city + " · " + r.status + "</div>" +
+                    "</div>" +
+                    '<div class="result-points">' + r.points + " pts</div>";
+                resultsGrid.appendChild(card);
+            });
+
+            resultCount.textContent = filtered.length;
+            noResults.classList.toggle("is-visible", filtered.length === 0);
+            resultsGrid.style.display = filtered.length === 0 ? "none" : "grid";
+
+            updateActiveFilters();
+            updateFilterCount();
+        }
+
+        function updateActiveFilters() {
+            activeFilters.innerHTML = "";
+
+            if (searchQuery !== "") {
+                addActiveChip("Search", '"' + searchQuery + '"', function () {
+                    searchQuery = "";
+                    searchInput.value = "";
+                    renderResults();
+                });
+            }
+
+            selectedStatus.forEach(function (status) {
+                addActiveChip("Status", status, function () {
+                    selectedStatus.delete(status);
+                    document.querySelectorAll('input[name="status"]').forEach(function (cb) {
+                        if (cb.value === status) cb.checked = false;
+                    });
+                    renderResults();
+                });
+            });
+
+            selectedCities.forEach(function (city) {
+                addActiveChip("City", city, function () {
+                    selectedCities.delete(city);
+                    document.querySelectorAll('input[name="city"]').forEach(function (cb) {
+                        if (cb.value === city) cb.checked = false;
+                    });
+                    renderResults();
+                });
+            });
+
+            if (minPoints > 0) {
+                addActiveChip("Min points", minPoints + "+", function () {
+                    minPoints = 0;
+                    document.getElementById("pointsRange").value = 0;
+                    document.getElementById("pointsValueLabel").textContent = "0+";
+                    renderResults();
+                });
+            }
+
+            if (activeFilters.children.length > 0) {
+                const clearBtn = document.createElement("button");
+                clearBtn.className = "clear-all-btn";
+                clearBtn.textContent = "Clear all";
+                clearBtn.addEventListener("click", function () {
+                    clearAllFilters();
+                });
+                activeFilters.appendChild(clearBtn);
+            }
+        }
+
+        function addActiveChip(label, value, onRemove) {
+            const chip = document.createElement("span");
+            chip.className = "active-filter-chip";
+            chip.innerHTML = label + ": <strong>" + value + "</strong>" +
+                '<button aria-label="Remove">×</button>';
+            chip.querySelector("button").addEventListener("click", onRemove);
+            activeFilters.appendChild(chip);
+        }
+
+        function updateFilterCount() {
+            let count = 0;
+            if (searchQuery !== "") count++;
+            count += selectedStatus.size;
+            count += selectedCities.size;
+            if (minPoints > 0) count++;
+
+            filterCount.textContent = count;
+            filterCount.style.display = count > 0 ? "inline-flex" : "none";
+            document.getElementById("filterBtn").classList.toggle("is-active", count > 0);
+        }
+
+        function clearAllFilters() {
+            searchQuery = "";
+            searchInput.value = "";
+            selectedStatus.clear();
+            selectedCities.clear();
+            minPoints = 0;
+            document.querySelectorAll('input[name="status"], input[name="city"]').forEach(function (cb) {
+                cb.checked = false;
+            });
+            document.getElementById("pointsRange").value = 0;
+            document.getElementById("pointsValueLabel").textContent = "0+";
+            renderResults();
+        }
+
+        searchInput.addEventListener("input", function () {
+            searchQuery = this.value.trim().toLowerCase();
+            renderResults();
+        });
+
+        sortBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            sortWrap.classList.toggle("is-open");
+        });
+
+        document.querySelectorAll(".sort-option").forEach(function (opt) {
+            opt.addEventListener("click", function () {
+                sortBy = opt.dataset.sort;
+                sortLabel.textContent = opt.querySelector("span").textContent;
+                document.querySelectorAll(".sort-option").forEach(function (o) {
+                    o.classList.remove("is-active");
+                });
+                opt.classList.add("is-active");
+                sortWrap.classList.remove("is-open");
+                renderResults();
+            });
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!sortWrap.contains(e.target)) {
+                sortWrap.classList.remove("is-open");
+            }
+        });
+
+        const filterPanel = document.getElementById("filterPanel");
+        const filterPanelOverlay = document.getElementById("filterPanelOverlay");
+
+        function openFilterPanel() {
+            filterPanel.classList.add("is-open");
+            filterPanelOverlay.classList.add("is-open");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeFilterPanel() {
+            filterPanel.classList.remove("is-open");
+            filterPanelOverlay.classList.remove("is-open");
+            document.body.style.overflow = "";
+        }
+
+        document.getElementById("filterBtn").addEventListener("click", openFilterPanel);
+        document.getElementById("filterPanelClose").addEventListener("click", closeFilterPanel);
+        filterPanelOverlay.addEventListener("click", closeFilterPanel);
+
+        document.querySelectorAll('input[name="status"]').forEach(function (cb) {
+            cb.addEventListener("change", function () {
+                if (cb.checked) {
+                    selectedStatus.add(cb.value);
+                } else {
+                    selectedStatus.delete(cb.value);
+                }
+            });
+        });
+
+        document.querySelectorAll('input[name="city"]').forEach(function (cb) {
+            cb.addEventListener("change", function () {
+                if (cb.checked) {
+                    selectedCities.add(cb.value);
+                } else {
+                    selectedCities.delete(cb.value);
+                }
+            });
+        });
+
+        document.getElementById("pointsRange").addEventListener("input", function () {
+            minPoints = Number(this.value);
+            document.getElementById("pointsValueLabel").textContent = minPoints + "+";
+        });
+
+        document.getElementById("applyFiltersBtn").addEventListener("click", function () {
+            renderResults();
+            closeFilterPanel();
+        });
+
+        document.getElementById("clearFiltersBtn").addEventListener("click", function () {
+            clearAllFilters();
+            closeFilterPanel();
+        });
+
+        renderResults();
+    </script>
+</body>
+</html>

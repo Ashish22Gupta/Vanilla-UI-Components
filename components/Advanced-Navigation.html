@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Navigation | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .megamenu-wrap {
+            position: relative;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .megamenu-bar {
+            display: flex;
+            gap: 4px;
+            padding: 8px;
+        }
+
+        .megamenu-item {
+            position: relative;
+        }
+
+        .megamenu-trigger {
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            font-weight: 700;
+            color: #374151;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .megamenu-trigger:hover,
+        .megamenu-item.is-open .megamenu-trigger {
+            background: #eef2f7;
+            color: #4361ee;
+        }
+
+        .megamenu-panel {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            min-width: 420px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+            z-index: 100;
+        }
+
+        .megamenu-item.is-open .megamenu-panel {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .megamenu-col-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .megamenu-link {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #374151;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background-color 0.15s ease;
+        }
+
+        .megamenu-link:hover {
+            background: #f1f5f9;
+        }
+
+        .megamenu-link-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: rgba(67, 97, 238, 0.1);
+            color: #4361ee;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .megamenu-link-desc {
+            display: block;
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 400;
+            margin-top: 1px;
+        }
+
+        .command-palette {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .command-search {
+            position: relative;
+        }
+
+        .command-search input {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #f7f9fb;
+            font-size: 14px;
+            color: #212529;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .command-search input:focus {
+            border-color: #4361ee;
+            background: #ffffff;
+        }
+
+        .command-search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .command-search-kbd {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 3px 8px;
+            border-radius: 5px;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            font-family: monospace;
+            font-size: 10px;
+            font-weight: 700;
+            color: #6b7280;
+            pointer-events: none;
+        }
+
+        .command-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            max-height: 240px;
+            overflow-y: auto;
+            margin: 0 -6px;
+            padding: 0 6px;
+        }
+
+        .command-group-title {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #9ca3af;
+            padding: 8px 8px 4px;
+        }
+
+        .command-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #374151;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .command-item:hover,
+        .command-item.is-highlighted {
+            background: #eef2f7;
+        }
+
+        .command-item-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: #4361ee;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .command-item-label {
+            flex: 1;
+        }
+
+        .command-item-kbd {
+            display: flex;
+            gap: 3px;
+        }
+
+        .command-kbd {
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-bottom-width: 2px;
+            font-family: monospace;
+            font-size: 10px;
+            font-weight: 700;
+            color: #6b7280;
+        }
+
+        .vertical-tabs {
+            display: flex;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .vertical-tabs-nav {
+            display: flex;
+            flex-direction: column;
+            background: #f7f9fb;
+            min-width: 130px;
+            border-right: 1px solid #e5e7eb;
+        }
+
+        .vertical-tab {
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6b7280;
+            cursor: pointer;
+            position: relative;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .vertical-tab:hover {
+            color: #212529;
+        }
+
+        .vertical-tab.is-active {
+            background: #ffffff;
+            color: #4361ee;
+            font-weight: 700;
+        }
+
+        .vertical-tab.is-active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            background: #4361ee;
+            border-radius: 0 3px 3px 0;
+        }
+
+        .vertical-tab-content {
+            flex: 1;
+            padding: 16px;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #374151;
+        }
+
+        .vertical-tab-content h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 6px;
+        }
+
+        .context-menu {
+            position: relative;
+            padding: 16px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 120px;
+            background-image:
+                repeating-linear-gradient(45deg, transparent, transparent 8px, #f7f9fb 8px, #f7f9fb 9px);
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .ctx-menu {
+            position: fixed;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.15);
+            min-width: 180px;
+            padding: 6px;
+            display: none;
+            z-index: 200;
+        }
+
+        .ctx-menu.is-open {
+            display: block;
+        }
+
+        .ctx-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            font-size: 13px;
+            color: #374151;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .ctx-item:hover {
+            background: #eef2f7;
+        }
+
+        .ctx-item-danger {
+            color: #d32f2f;
+        }
+
+        .ctx-item-danger:hover {
+            background: #fef2f2;
+        }
+
+        .ctx-item-kbd {
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #f1f5f9;
+            font-family: monospace;
+            font-size: 10px;
+            font-weight: 700;
+            color: #6b7280;
+        }
+
+        .ctx-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 4px 0;
+        }
+
+        .speed-dial {
+            position: relative;
+            width: 100%;
+            min-height: 220px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .speed-dial-main {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 22px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(67, 97, 238, 0.4);
+            transition: transform 0.3s ease;
+            position: relative;
+            z-index: 5;
+        }
+
+        .speed-dial.is-open .speed-dial-main {
+            transform: rotate(45deg);
+        }
+
+        .speed-dial-actions {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 10px;
+            z-index: 4;
+        }
+
+        .speed-action {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: #ffffff;
+            color: #4361ee;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(20px) scale(0.85);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+
+        .speed-dial.is-open .speed-action {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .speed-dial.is-open .speed-action:nth-child(1) {
+            transition-delay: 0.05s;
+        }
+
+        .speed-dial.is-open .speed-action:nth-child(2) {
+            transition-delay: 0.1s;
+        }
+
+        .speed-dial.is-open .speed-action:nth-child(3) {
+            transition-delay: 0.15s;
+        }
+
+        .speed-action-label {
+            position: absolute;
+            right: 54px;
+            white-space: nowrap;
+            padding: 5px 10px;
+            background: #212529;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 6px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .speed-action:hover .speed-action-label {
+            opacity: 1;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=backspace,bar_chart,card_giftcard,home,local_bar,local_drink,local_shipping,lunch_dining,photo_camera,search,storefront,target,trending_up,upload,wallet,water_drop&display=block">
+<style>
+
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Mega Menu</span>
+        <div class="megamenu-wrap" id="megamenuWrap">
+            <div class="megamenu-bar">
+                <div class="megamenu-item" data-menu="products">
+                    <button class="megamenu-trigger">Products</button>
+                    <div class="megamenu-panel">
+                        <div>
+                            <div class="megamenu-col-title">Beverages</div>
+                            <a href="#" class="megamenu-link">
+                                <span class="megamenu-link-icon"><span class="ms" aria-hidden="true">local_bar</span></span>
+                                <span>Juices<span class="megamenu-link-desc">Fresh, pulpy, and ready-to-serve</span></span>
+                            </a>
+                            <a href="#" class="megamenu-link">
+                                <span class="megamenu-link-icon"><span class="ms" aria-hidden="true">local_drink</span></span>
+                                <span>Carbonated<span class="megamenu-link-desc">Fizzy drinks for every occasion</span></span>
+                            </a>
+                        </div>
+                        <div>
+                            <div class="megamenu-col-title">Dairy</div>
+                            <a href="#" class="megamenu-link">
+                                <span class="megamenu-link-icon"><span class="ms" aria-hidden="true">water_drop</span></span>
+                                <span>Milk<span class="megamenu-link-desc">Fresh and long-life options</span></span>
+                            </a>
+                            <a href="#" class="megamenu-link">
+                                <span class="megamenu-link-icon"><span class="ms" aria-hidden="true">lunch_dining</span></span>
+                                <span>Cheese<span class="megamenu-link-desc">Retail and food-service packs</span></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="megamenu-item" data-menu="solutions">
+                    <button class="megamenu-trigger">Solutions</button>
+                    <div class="megamenu-panel">
+                        <div>
+                            <div class="megamenu-col-title">For Retailers</div>
+                            <a href="#" class="megamenu-link">
+                                <span class="megamenu-link-icon"><span class="ms" aria-hidden="true">storefront</span></span>
+                                <span>Enrollment<span class="megamenu-link-desc">Register your outlet in 2 minutes</span></span>
+                            </a>
+                            <a href="#" class="megamenu-link">
+                                <span class="megamenu-link-icon"><span class="ms" aria-hidden="true">bar_chart</span></span>
+                                <span>Dashboard<span class="megamenu-link-desc">Track targets and rewards</span></span>
+                            </a>
+                        </div>
+                        <div>
+                            <div class="megamenu-col-title">For Distributors</div>
+                            <a href="#" class="megamenu-link">
+                                <span class="megamenu-link-icon"><span class="ms" aria-hidden="true">local_shipping</span></span>
+                                <span>Beat Management<span class="megamenu-link-desc">Plan and track sales beats</span></span>
+                            </a>
+                            <a href="#" class="megamenu-link">
+                                <span class="megamenu-link-icon"><span class="ms" aria-hidden="true">trending_up</span></span>
+                                <span>Reports<span class="megamenu-link-desc">Weekly and monthly analytics</span></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Command Palette</span>
+        <div class="command-palette">
+            <div class="command-search">
+                <span class="command-search-icon"><span class="ms" aria-hidden="true">search</span></span>
+                <input type="text" id="commandInput" placeholder="Type a command or search...">
+                <span class="command-search-kbd">⌘K</span>
+            </div>
+            <div class="command-list" id="commandList">
+                <div class="command-group-title">Navigation</div>
+                <div class="command-item">
+                    <span class="command-item-icon"><span class="ms" aria-hidden="true">home</span></span>
+                    <span class="command-item-label">Go to Dashboard</span>
+                    <div class="command-item-kbd"><span class="command-kbd">G</span><span class="command-kbd">D</span></div>
+                </div>
+                <div class="command-item">
+                    <span class="command-item-icon"><span class="ms" aria-hidden="true">wallet</span></span>
+                    <span class="command-item-label">My Winnings</span>
+                    <div class="command-item-kbd"><span class="command-kbd">G</span><span class="command-kbd">W</span></div>
+                </div>
+                <div class="command-item">
+                    <span class="command-item-icon"><span class="ms" aria-hidden="true">target</span></span>
+                    <span class="command-item-label">View Targets</span>
+                    <div class="command-item-kbd"><span class="command-kbd">G</span><span class="command-kbd">T</span></div>
+                </div>
+                <div class="command-group-title">Actions</div>
+                <div class="command-item">
+                    <span class="command-item-icon"><span class="ms" aria-hidden="true">upload</span></span>
+                    <span class="command-item-label">Upload Bill</span>
+                    <div class="command-item-kbd"><span class="command-kbd">U</span><span class="command-kbd">B</span></div>
+                </div>
+                <div class="command-item">
+                    <span class="command-item-icon"><span class="ms" aria-hidden="true">card_giftcard</span></span>
+                    <span class="command-item-label">Redeem Voucher</span>
+                    <div class="command-item-kbd"><span class="command-kbd">R</span><span class="command-kbd">V</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Vertical Tabs</span>
+        <div class="vertical-tabs">
+            <div class="vertical-tabs-nav" id="verticalTabsNav">
+                <button class="vertical-tab is-active" data-tab="overview">Overview</button>
+                <button class="vertical-tab" data-tab="activity">Activity</button>
+                <button class="vertical-tab" data-tab="settings">Settings</button>
+            </div>
+            <div class="vertical-tab-content" id="verticalTabContent">
+                <h4>Overview</h4>
+                <p>Track your campaign progress at a glance. See targets, rewards, and weekly performance in one view.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Context Menu (Right-Click)</span>
+        <div class="context-menu" id="contextArea">
+            Right-click anywhere in this area
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Speed Dial</span>
+        <div class="speed-dial" id="speedDial">
+            <div class="speed-dial-actions">
+                <button class="speed-action"><span class="ms" aria-hidden="true">upload</span><span class="speed-action-label">Upload Bill</span></button>
+                <button class="speed-action"><span class="ms" aria-hidden="true">photo_camera</span><span class="speed-action-label">Scan QR</span></button>
+                <button class="speed-action"><span class="ms" aria-hidden="true">card_giftcard</span><span class="speed-action-label">Redeem</span></button>
+            </div>
+            <button class="speed-dial-main" id="speedDialToggle">+</button>
+        </div>
+    </div>
+
+    <div class="ctx-menu" id="contextMenu">
+        <div class="ctx-item">
+            <span>Open</span>
+            <span class="ctx-item-kbd">↵</span>
+        </div>
+        <div class="ctx-item">
+            <span>Open in new tab</span>
+            <span class="ctx-item-kbd">⌘↵</span>
+        </div>
+        <div class="ctx-item">
+            <span>Copy link</span>
+            <span class="ctx-item-kbd">⌘C</span>
+        </div>
+        <div class="ctx-divider"></div>
+        <div class="ctx-item ctx-item-danger">
+            <span>Delete</span>
+            <span class="ctx-item-kbd"><span class="ms" aria-hidden="true">backspace</span></span>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll(".megamenu-item").forEach(function (item) {
+            item.addEventListener("mouseenter", function () {
+                document.querySelectorAll(".megamenu-item").forEach(function (i) { i.classList.remove("is-open"); });
+                item.classList.add("is-open");
+            });
+            item.addEventListener("mouseleave", function () {
+                setTimeout(function () {
+                    if (!item.matches(":hover")) item.classList.remove("is-open");
+                }, 180);
+            });
+        });
+
+        document.getElementById("megamenuWrap").addEventListener("mouseleave", function () {
+            document.querySelectorAll(".megamenu-item").forEach(function (i) { i.classList.remove("is-open"); });
+        });
+
+        const commandInput = document.getElementById("commandInput");
+        const commandItems = document.querySelectorAll(".command-item");
+
+        commandInput.addEventListener("input", function () {
+            const q = this.value.toLowerCase();
+            commandItems.forEach(function (item) {
+                const label = item.querySelector(".command-item-label").textContent.toLowerCase();
+                item.style.display = label.includes(q) ? "flex" : "none";
+            });
+        });
+
+        const tabContent = {
+            overview: "<h4>Overview</h4><p>Track your campaign progress at a glance. See targets, rewards, and weekly performance in one view.</p>",
+            activity: "<h4>Activity</h4><p>View your scan history, bill uploads, and voucher redemptions from the last 30 days.</p>",
+            settings: "<h4>Settings</h4><p>Manage your profile, notification preferences, and linked bank account for direct payouts.</p>"
+        };
+
+        document.querySelectorAll(".vertical-tab").forEach(function (tab) {
+            tab.addEventListener("click", function () {
+                document.querySelectorAll(".vertical-tab").forEach(function (t) { t.classList.remove("is-active"); });
+                tab.classList.add("is-active");
+                document.getElementById("verticalTabContent").innerHTML = tabContent[tab.dataset.tab];
+            });
+        });
+
+        const contextArea = document.getElementById("contextArea");
+        const contextMenu = document.getElementById("contextMenu");
+
+        contextArea.addEventListener("contextmenu", function (e) {
+            e.preventDefault();
+            contextMenu.style.top = e.clientY + "px";
+            contextMenu.style.left = e.clientX + "px";
+            contextMenu.classList.add("is-open");
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!contextMenu.contains(e.target)) {
+                contextMenu.classList.remove("is-open");
+            }
+        });
+
+        document.addEventListener("scroll", function () {
+            contextMenu.classList.remove("is-open");
+        });
+
+        const speedDial = document.getElementById("speedDial");
+        document.getElementById("speedDialToggle").addEventListener("click", function (e) {
+            e.stopPropagation();
+            speedDial.classList.toggle("is-open");
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!speedDial.contains(e.target)) {
+                speedDial.classList.remove("is-open");
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Print &amp; Export | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .receipt {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            position: relative;
+        }
+
+        .receipt::before,
+        .receipt::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background-image:
+                radial-gradient(circle at 10px 5px, transparent 4px, #ffffff 4.5px);
+            background-size: 20px 10px;
+            background-repeat: repeat-x;
+            background-position: 0 0;
+        }
+
+        .receipt::before {
+            top: 0;
+            transform: rotate(180deg);
+        }
+
+        .receipt::after {
+            bottom: 0;
+        }
+
+        .receipt-inner {
+            padding: 24px 22px;
+        }
+
+        .receipt-brand {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .receipt-logo {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 8px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .receipt-brand-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .receipt-brand-sub {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        .receipt-divider {
+            height: 1px;
+            background-image: linear-gradient(to right, #cbd5e1 50%, transparent 50%);
+            background-size: 8px 1px;
+            background-repeat: repeat-x;
+            margin: 14px 0;
+        }
+
+        .receipt-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .receipt-meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .receipt-meta-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #9ca3af;
+            font-weight: 700;
+        }
+
+        .receipt-meta-value {
+            font-size: 12px;
+            color: #212529;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .receipt-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .receipt-item-name {
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .receipt-item-price {
+            color: #212529;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+
+        .receipt-item-sub {
+            font-size: 10px;
+            color: #9ca3af;
+            margin-top: 1px;
+        }
+
+        .receipt-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+        }
+
+        .receipt-total-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #212529;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .receipt-total-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #212529;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .receipt-payment {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: rgba(75, 181, 67, 0.1);
+            border-radius: 8px;
+            margin-top: 14px;
+        }
+
+        .receipt-payment-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #4bb543;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .receipt-payment-text {
+            font-size: 11px;
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 10px;
+            color: #9ca3af;
+            line-height: 1.5;
+        }
+
+        .receipt-barcode {
+            height: 40px;
+            margin: 10px auto 0;
+            width: 80%;
+            background-image: repeating-linear-gradient(
+                90deg,
+                #212529 0,
+                #212529 2px,
+                transparent 2px,
+                transparent 4px,
+                #212529 4px,
+                #212529 5px,
+                transparent 5px,
+                transparent 8px,
+                #212529 8px,
+                #212529 12px,
+                transparent 12px,
+                transparent 15px
+            );
+        }
+
+        .export-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .export-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: 1.5px solid #4361ee;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #4361ee;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .export-trigger:hover {
+            background: #4361ee;
+            color: #ffffff;
+        }
+
+        .export-trigger .caret {
+            font-size: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .export-menu.is-open .export-trigger .caret {
+            transform: rotate(180deg);
+        }
+
+        .export-dropdown {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            min-width: 220px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.1);
+            padding: 6px;
+            display: none;
+            z-index: 50;
+        }
+
+        .export-menu.is-open .export-dropdown {
+            display: block;
+        }
+
+        .export-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .export-option:hover {
+            background: #f1f5f9;
+        }
+
+        .export-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .export-icon-pdf {
+            background: rgba(211, 47, 47, 0.12);
+            color: #d32f2f;
+        }
+
+        .export-icon-excel {
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+        }
+
+        .export-icon-csv {
+            background: rgba(240, 173, 0, 0.15);
+            color: #8a6100;
+        }
+
+        .export-icon-print {
+            background: rgba(67, 97, 238, 0.12);
+            color: #4361ee;
+        }
+
+        .export-option-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .export-option-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .export-option-desc {
+            font-size: 10px;
+            color: #6b7280;
+            margin-top: 1px;
+        }
+
+        .export-option-shortcut {
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #f1f3f7;
+            font-family: monospace;
+            font-size: 10px;
+            font-weight: 700;
+            color: #6b7280;
+            flex-shrink: 0;
+        }
+
+        .csv-preview {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .csv-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: #fafbfc;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 11px;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .csv-code {
+            padding: 16px;
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: 11px;
+            line-height: 1.7;
+            overflow-x: auto;
+            white-space: pre;
+            color: #374151;
+            background: #ffffff;
+        }
+
+        .csv-code .csv-comma {
+            color: #d32f2f;
+            font-weight: 700;
+        }
+
+        .csv-code .csv-key {
+            color: #4361ee;
+        }
+
+        .csv-code .csv-string {
+            color: #2e7d32;
+        }
+
+        .csv-footer {
+            padding: 8px 14px;
+            border-top: 1px solid #f1f3f7;
+            background: #fafbfc;
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .print-preview {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .print-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #212529;
+            margin-bottom: 14px;
+        }
+
+        .print-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .print-subtitle {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        .print-logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #4361ee;
+        }
+
+        .print-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 14px;
+            font-size: 11px;
+            margin-bottom: 14px;
+        }
+
+        .print-meta-label {
+            color: #6b7280;
+        }
+
+        .print-meta-value {
+            color: #212529;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .print-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            margin-bottom: 14px;
+        }
+
+        .print-table thead {
+            background: #212529;
+        }
+
+        .print-table th {
+            padding: 6px 8px;
+            color: #ffffff;
+            font-weight: 700;
+            text-align: left;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .print-table th:last-child,
+        .print-table td:last-child {
+            text-align: right;
+        }
+
+        .print-table td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #e5e7eb;
+            color: #374151;
+        }
+
+        .print-total-row {
+            display: flex;
+            justify-content: flex-end;
+            padding: 10px 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+            gap: 24px;
+            border-top: 2px solid #212529;
+            margin-top: 4px;
+        }
+
+        .print-footer {
+            font-size: 10px;
+            color: #9ca3af;
+            text-align: center;
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+        }
+
+        .export-progress {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 16px;
+            display: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .export-progress.is-visible {
+            display: block;
+        }
+
+        .export-progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .export-progress-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .export-progress-status {
+            font-size: 11px;
+            color: #4361ee;
+            font-weight: 700;
+        }
+
+        .export-progress-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .export-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .export-progress-text {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=bar_chart,check,content_paste,description,print,upload&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Receipt</span>
+        <div class="receipt">
+            <div class="receipt-inner">
+                <div class="receipt-brand">
+                    <div class="receipt-logo">₹</div>
+                    <div class="receipt-brand-name">Campaign Rewards</div>
+                    <div class="receipt-brand-sub">Reward Redemption Receipt</div>
+                </div>
+
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-meta">
+                    <div class="receipt-meta-item">
+                        <span class="receipt-meta-label">Order ID</span>
+                        <span class="receipt-meta-value">#RWD-7481</span>
+                    </div>
+                    <div class="receipt-meta-item">
+                        <span class="receipt-meta-label">Date</span>
+                        <span class="receipt-meta-value">27 Nov 2026</span>
+                    </div>
+                    <div class="receipt-meta-item">
+                        <span class="receipt-meta-label">Retailer</span>
+                        <span class="receipt-meta-value">Reetik Kumar</span>
+                    </div>
+                    <div class="receipt-meta-item">
+                        <span class="receipt-meta-label">Outlets</span>
+                        <span class="receipt-meta-value">3 enrolled</span>
+                    </div>
+                </div>
+
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-items">
+                    <div class="receipt-item">
+                        <div>
+                            <div class="receipt-item-name">Amazon Pay Voucher</div>
+                            <div class="receipt-item-sub">₹100 · Qty 1</div>
+                        </div>
+                        <div class="receipt-item-price">₹100</div>
+                    </div>
+                    <div class="receipt-item">
+                        <div>
+                            <div class="receipt-item-name">BookMyShow Voucher</div>
+                            <div class="receipt-item-sub">₹150 · Qty 1</div>
+                        </div>
+                        <div class="receipt-item-price">₹150</div>
+                    </div>
+                    <div class="receipt-item">
+                        <div>
+                            <div class="receipt-item-name">Dominos Food Coupon</div>
+                            <div class="receipt-item-sub">₹200 · Qty 1</div>
+                        </div>
+                        <div class="receipt-item-price">₹200</div>
+                    </div>
+                </div>
+
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-total">
+                    <span class="receipt-total-label">Total</span>
+                    <span class="receipt-total-value">₹450</span>
+                </div>
+
+                <div class="receipt-payment">
+                    <span class="receipt-payment-icon"><span class="ms" aria-hidden="true">check</span></span>
+                    <span class="receipt-payment-text">Paid via Campaign Wallet · 27 Nov 2026</span>
+                </div>
+
+                <div class="receipt-footer">
+                    Thank you for your participation!<br>
+                    <strong>support@campaign.example.com</strong>
+                </div>
+
+                <div class="receipt-barcode"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Export Dropdown</span>
+        <div class="export-menu" id="exportMenu">
+            <button class="export-trigger" id="exportTrigger">
+                <span class="ms" aria-hidden="true">upload</span> Export
+                <span class="caret">▾</span>
+            </button>
+            <div class="export-dropdown">
+                <div class="export-option" data-export="pdf">
+                    <div class="export-icon export-icon-pdf"><span class="ms" aria-hidden="true">description</span></div>
+                    <div class="export-option-info">
+                        <div class="export-option-label">Download PDF</div>
+                        <div class="export-option-desc">Best for sharing & printing</div>
+                    </div>
+                </div>
+                <div class="export-option" data-export="excel">
+                    <div class="export-icon export-icon-excel"><span class="ms" aria-hidden="true">bar_chart</span></div>
+                    <div class="export-option-info">
+                        <div class="export-option-label">Excel Spreadsheet</div>
+                        <div class="export-option-desc">Best for data analysis</div>
+                    </div>
+                </div>
+                <div class="export-option" data-export="csv">
+                    <div class="export-icon export-icon-csv"><span class="ms" aria-hidden="true">content_paste</span></div>
+                    <div class="export-option-info">
+                        <div class="export-option-label">CSV File</div>
+                        <div class="export-option-desc">Plain text · Universal</div>
+                    </div>
+                </div>
+                <div class="export-option" data-export="print">
+                    <div class="export-icon export-icon-print"><span class="ms" aria-hidden="true">print</span></div>
+                    <div class="export-option-info">
+                        <div class="export-option-label">Print</div>
+                        <div class="export-option-desc">Open system print dialog</div>
+                    </div>
+                    <span class="export-option-shortcut">Ctrl+P</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Export Progress</span>
+        <div class="export-progress" id="exportProgress">
+            <div class="export-progress-header">
+                <span class="export-progress-title" id="exportProgressTitle">Preparing PDF...</span>
+                <span class="export-progress-status" id="exportProgressStatus">0%</span>
+            </div>
+            <div class="export-progress-bar">
+                <div class="export-progress-fill" id="exportProgressFill"></div>
+            </div>
+            <div class="export-progress-text" id="exportProgressText">Generating file...</div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">CSV Preview</span>
+        <div class="csv-preview">
+            <div class="csv-header">
+                <span>vouchers_export_2026-11-27.csv</span>
+                <span>3 rows · 412 B</span>
+            </div>
+            <div class="csv-code">
+<span class="csv-key">order_id</span><span class="csv-comma">,</span><span class="csv-key">retailer</span><span class="csv-comma">,</span><span class="csv-key">brand</span><span class="csv-comma">,</span><span class="csv-key">amount</span><span class="csv-comma">,</span><span class="csv-key">status</span><span class="csv-comma">,</span><span class="csv-key">date</span>
+RWD-7481<span class="csv-comma">,</span><span class="csv-string">"Reetik Kumar"</span><span class="csv-comma">,</span><span class="csv-string">"Amazon Pay"</span><span class="csv-comma">,</span>100<span class="csv-comma">,</span>redeemed<span class="csv-comma">,</span>2026-11-27
+RWD-7482<span class="csv-comma">,</span><span class="csv-string">"Reetik Kumar"</span><span class="csv-comma">,</span><span class="csv-string">"BookMyShow"</span><span class="csv-comma">,</span>150<span class="csv-comma">,</span>active<span class="csv-comma">,</span>2026-11-27
+RWD-7483<span class="csv-comma">,</span><span class="csv-string">"Reetik Kumar"</span><span class="csv-comma">,</span><span class="csv-string">"Dominos"</span><span class="csv-comma">,</span>200<span class="csv-comma">,</span>active<span class="csv-comma">,</span>2026-11-27
+            </div>
+            <div class="csv-footer">
+                UTF-8 encoded · comma-separated · headered
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Print-Ready Layout</span>
+        <div class="print-preview">
+            <div class="print-header">
+                <div>
+                    <div class="print-title">Reward Statement</div>
+                    <div class="print-subtitle">For the period 1 Oct – 27 Nov 2026</div>
+                </div>
+                <div class="print-logo">₹</div>
+            </div>
+
+            <div class="print-meta">
+                <span class="print-meta-label">Retailer:</span>
+                <span class="print-meta-value">Reetik Kumar</span>
+                <span class="print-meta-label">Retailer ID:</span>
+                <span class="print-meta-value">RT-123-456</span>
+                <span class="print-meta-label">Generated:</span>
+                <span class="print-meta-value">27 Nov 2026, 10:42 AM</span>
+                <span class="print-meta-label">Period:</span>
+                <span class="print-meta-value">Oct – Nov 2026</span>
+            </div>
+
+            <table class="print-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Voucher</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Oct 15, 2026</td>
+                        <td>Amazon Pay</td>
+                        <td>₹100</td>
+                    </tr>
+                    <tr>
+                        <td>Oct 22, 2026</td>
+                        <td>BookMyShow</td>
+                        <td>₹150</td>
+                    </tr>
+                    <tr>
+                        <td>Nov 03, 2026</td>
+                        <td>Dominos</td>
+                        <td>₹200</td>
+                    </tr>
+                    <tr>
+                        <td>Nov 18, 2026</td>
+                        <td>Swiggy</td>
+                        <td>₹50</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="print-total-row">
+                <span>Total Rewards:</span>
+                <span>₹500</span>
+            </div>
+
+            <div class="print-footer">
+                This is a system-generated statement. No signature required.<br>
+                © 2026 Campaign Rewards · All rights reserved.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const exportMenu = document.getElementById("exportMenu");
+        const exportTrigger = document.getElementById("exportTrigger");
+        const exportProgress = document.getElementById("exportProgress");
+        const exportProgressFill = document.getElementById("exportProgressFill");
+        const exportProgressStatus = document.getElementById("exportProgressStatus");
+        const exportProgressTitle = document.getElementById("exportProgressTitle");
+        const exportProgressText = document.getElementById("exportProgressText");
+
+        exportTrigger.addEventListener("click", function (e) {
+            e.stopPropagation();
+            exportMenu.classList.toggle("is-open");
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!exportMenu.contains(e.target)) {
+                exportMenu.classList.remove("is-open");
+            }
+        });
+
+        const exportConfig = {
+            pdf: { title: "Generating PDF...", steps: ["Collecting data", "Rendering layout", "Finalizing PDF"] },
+            excel: { title: "Generating Excel...", steps: ["Collecting data", "Building sheets", "Applying formatting"] },
+            csv: { title: "Generating CSV...", steps: ["Collecting data", "Formatting rows", "Encoding UTF-8"] },
+            print: { title: "Preparing print...", steps: ["Optimizing layout", "Loading fonts", "Opening print dialog"] }
+        };
+
+        document.querySelectorAll(".export-option").forEach(function (option) {
+            option.addEventListener("click", function () {
+                const type = option.getAttribute("data-export");
+                exportMenu.classList.remove("is-open");
+
+                if (type === "print") {
+                    window.print();
+                    return;
+                }
+
+                runExport(type);
+            });
+        });
+
+        function runExport(type) {
+            const config = exportConfig[type];
+            exportProgress.classList.add("is-visible");
+            exportProgressTitle.textContent = config.title;
+            exportProgressFill.style.width = "0%";
+            exportProgressStatus.textContent = "0%";
+            exportProgressText.textContent = config.steps[0];
+
+            let progress = 0;
+            let stepIndex = 0;
+
+            const interval = setInterval(function () {
+                progress += 8 + Math.random() * 12;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    exportProgressFill.style.width = "100%";
+                    exportProgressStatus.textContent = "100%";
+                    exportProgressText.innerHTML = "<span class=ms>check</span> Download complete";
+                    setTimeout(function () {
+                        exportProgress.classList.remove("is-visible");
+                    }, 2000);
+                    return;
+                }
+
+                exportProgressFill.style.width = progress + "%";
+                exportProgressStatus.textContent = Math.round(progress) + "%";
+
+                const nextStep = Math.floor((progress / 100) * config.steps.length);
+                if (nextStep !== stepIndex && nextStep < config.steps.length) {
+                    stepIndex = nextStep;
+                    exportProgressText.textContent = config.steps[stepIndex];
+                }
+            }, 300);
+        }
+
+        document.addEventListener("keydown", function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === "p") {
+                e.preventDefault();
+                window.print();
+            }
+        });
+    </script>
+</body>
+</html>

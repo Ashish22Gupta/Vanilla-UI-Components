@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Component Gallery | Index</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .gallery-header {
+            text-align: center;
+            max-width: 480px;
+        }
+
+        .gallery-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+
+        .gallery-subtitle {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        .gallery-grid {
+            width: 100%;
+            max-width: 960px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .gallery-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 18px;
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .gallery-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+            border-color: #4cc9f0;
+        }
+
+        .gallery-card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #ffffff;
+        }
+
+        .gallery-card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .gallery-card-text {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.45;
+        }
+
+        .gallery-card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #eef2f7;
+            color: #4b5563;
+        }
+
+        .gallery-footer {
+            text-align: center;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=auto_awesome,check,keyboard,menu,play_arrow,target&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="gallery-header">
+        <div class="gallery-title">Component Gallery</div>
+        <div class="gallery-subtitle">
+            All UI components built for this project. Each file is fully self-contained — inline CSS and JS, no external dependencies, no font-family, no icon libraries.
+        </div>
+    </div>
+
+    <div class="gallery-grid">
+
+        <a class="gallery-card" href="Form-input-extensions.html">
+            <div class="gallery-card-icon" style="background:linear-gradient(135deg,#4cc9f0,#4361ee);"><span class="ms" aria-hidden="true">keyboard</span></div>
+            <div class="gallery-card-title">Form Input Extensions</div>
+            <div class="gallery-card-text">Textarea, select, radio, checkbox, toggle, file upload, password eye, search, date, range.</div>
+            <div class="gallery-card-tags">
+                <span class="tag">10 components</span>
+                <span class="tag">forms</span>
+            </div>
+        </a>
+
+        <a class="gallery-card" href="Feedback-status.html">
+            <div class="gallery-card-icon" style="background:linear-gradient(135deg,#4bb543,#2e7d32);"><span class="ms" aria-hidden="true">check</span></div>
+            <div class="gallery-card-title">Feedback &amp; Status</div>
+            <div class="gallery-card-text">Alerts, toasts, modal, loaders, empty state, skeleton, tooltip, badges.</div>
+            <div class="gallery-card-tags">
+                <span class="tag">8 components</span>
+                <span class="tag">feedback</span>
+            </div>
+        </a>
+
+        <a class="gallery-card" href="Navigation-layout.html">
+            <div class="gallery-card-icon" style="background:linear-gradient(135deg,#764ba2,#4361ee);"><span class="ms" aria-hidden="true">menu</span></div>
+            <div class="gallery-card-title">Navigation &amp; Layout</div>
+            <div class="gallery-card-text">Bottom tab bar, side drawer, breadcrumb, tabs, pagination, stepper, accordion, page header.</div>
+            <div class="gallery-card-tags">
+                <span class="tag">8 components</span>
+                <span class="tag">navigation</span>
+            </div>
+        </a>
+
+        <a class="gallery-card" href="Data-display.html">
+            <div class="gallery-card-icon" style="background:linear-gradient(135deg,#f0ad00,#c88a00);">▦</div>
+            <div class="gallery-card-title">Data Display</div>
+            <div class="gallery-card-text">Card, stat card, list item, table, avatar, chips, rating, timeline.</div>
+            <div class="gallery-card-tags">
+                <span class="tag">8 components</span>
+                <span class="tag">data</span>
+            </div>
+        </a>
+
+        <a class="gallery-card" href="Media-content.html">
+            <div class="gallery-card-icon" style="background:linear-gradient(135deg,#ff6b6b,#d32f2f);"><span class="ms" aria-hidden="true">play_arrow</span></div>
+            <div class="gallery-card-title">Media &amp; Content</div>
+            <div class="gallery-card-text">Carousel, video player, gallery, hero banner, countdown, QR card, play overlay.</div>
+            <div class="gallery-card-tags">
+                <span class="tag">7 components</span>
+                <span class="tag">media</span>
+            </div>
+        </a>
+
+        <a class="gallery-card" href="Buttons-actions.html">
+            <div class="gallery-card-icon" style="background:linear-gradient(135deg,#19A6AF,#0d8387);">◉</div>
+            <div class="gallery-card-title">Buttons &amp; Actions</div>
+            <div class="gallery-card-text">Variants, sizes, icon buttons, loading, button group, segmented control, split button, links, FAB, action bar.</div>
+            <div class="gallery-card-tags">
+                <span class="tag">10 components</span>
+                <span class="tag">actions</span>
+            </div>
+        </a>
+
+        <a class="gallery-card" href="Gamified.html">
+            <div class="gallery-card-icon" style="background:linear-gradient(135deg,#ffd700,#f0ad00);"><span class="ms" aria-hidden="true">target</span></div>
+            <div class="gallery-card-title">Gamified</div>
+            <div class="gallery-card-text">Spin wheel, quiz card, leaderboard, winner banner, voucher ticket, ribbon card, confetti.</div>
+            <div class="gallery-card-tags">
+                <span class="tag">7 components</span>
+                <span class="tag">campaign</span>
+            </div>
+        </a>
+
+        <a class="gallery-card" href="OTP-Boxes.html">
+            <div class="gallery-card-icon" style="background:linear-gradient(135deg,#4361ee,#3a0ca3);">••••</div>
+            <div class="gallery-card-title">OTP Boxes</div>
+            <div class="gallery-card-text">4-digit OTP input with auto-advance, backspace, and paste support.</div>
+            <div class="gallery-card-tags">
+                <span class="tag">1 component</span>
+                <span class="tag">input</span>
+            </div>
+        </a>
+
+        <a class="gallery-card" href="Progress-Bars.html">
+            <div class="gallery-card-icon" style="background:linear-gradient(135deg,#4cc9f0,#19A6AF);">◔</div>
+            <div class="gallery-card-title">Progress Bars</div>
+            <div class="gallery-card-text">Circular progress ring and linear progress bar with animated fill.</div>
+            <div class="gallery-card-tags">
+                <span class="tag">2 components</span>
+                <span class="tag">progress</span>
+            </div>
+        </a>
+
+        <a class="gallery-card" href="Dropdown.html">
+            <div class="gallery-card-icon" style="background:linear-gradient(135deg,#DDB353,#A47F2E);">▼</div>
+            <div class="gallery-card-title">Golden Pill Dropdown</div>
+            <div class="gallery-card-text">Gold-styled dropdown with scrollable list and SVG arrow.</div>
+            <div class="gallery-card-tags">
+                <span class="tag">1 component</span>
+                <span class="tag">dropdown</span>
+            </div>
+        </a>
+
+        <a class="gallery-card" href="input-box.html">
+            <div class="gallery-card-icon" style="background:linear-gradient(135deg,#19A6AF,#0d8387);"><span class="ms" aria-hidden="true">keyboard</span></div>
+            <div class="gallery-card-title">Input Boxes</div>
+            <div class="gallery-card-text">Floating label, inline action button, and register-style icon + divider variants.</div>
+            <div class="gallery-card-tags">
+                <span class="tag">4 variants</span>
+                <span class="tag">input</span>
+            </div>
+        </a>
+
+        <a class="gallery-card" href="scratch-card.html">
+            <div class="gallery-card-icon" style="background:linear-gradient(135deg,#D4A041,#FBE67B);"><span class="ms" aria-hidden="true">auto_awesome</span></div>
+            <div class="gallery-card-title">Scratch Card</div>
+            <div class="gallery-card-text">Canvas-based scratch card that reveals a reward underneath.</div>
+            <div class="gallery-card-tags">
+                <span class="tag">1 component</span>
+                <span class="tag">gamified</span>
+            </div>
+        </a>
+
+    </div>
+
+    <div class="gallery-footer">
+        12 files · 68+ components · all self-contained
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Input Extensions | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .field-wrapper {
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .field-base {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 15px;
+            color: #222;
+            background: #F7F7F7;
+            border: 1px solid #D9ECEF;
+            border-radius: 12px;
+            outline: none;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .field-base::placeholder {
+            color: #a0aec0;
+        }
+
+        .field-base:focus {
+            background: #ffffff;
+            border-color: #19A6AF;
+        }
+
+        .field-textarea {
+            min-height: 110px;
+            resize: vertical;
+            line-height: 1.5;
+            font-family: inherit;
+        }
+
+        .field-select-wrap {
+            position: relative;
+        }
+
+        .field-select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            padding-right: 40px;
+            cursor: pointer;
+        }
+
+        .field-select-wrap::after {
+            content: "";
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            width: 8px;
+            height: 8px;
+            border-right: 2px solid #6b7280;
+            border-bottom: 2px solid #6b7280;
+            transform: translateY(-70%) rotate(45deg);
+            pointer-events: none;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            color: #222;
+        }
+
+        .radio-item input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .radio-mark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            background: #fff;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.2s ease;
+        }
+
+        .radio-mark::after {
+            content: "";
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #19A6AF;
+            transform: scale(0);
+            transition: transform 0.15s ease;
+        }
+
+        .radio-item input:checked + .radio-mark {
+            border-color: #19A6AF;
+        }
+
+        .radio-item input:checked + .radio-mark::after {
+            transform: scale(1);
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            color: #222;
+            line-height: 1.4;
+        }
+
+        .check-item input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .check-mark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 4px;
+            background: #fff;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            margin-top: 1px;
+        }
+
+        .check-mark::after {
+            content: "";
+            width: 5px;
+            height: 10px;
+            border: solid #fff;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg) translate(-1px, -1px) scale(0);
+            transition: transform 0.15s ease;
+            margin-bottom: 2px;
+        }
+
+        .check-item input:checked + .check-mark {
+            background: #19A6AF;
+            border-color: #19A6AF;
+        }
+
+        .check-item input:checked + .check-mark::after {
+            transform: rotate(45deg) translate(-1px, -1px) scale(1);
+        }
+
+        .toggle-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            color: #222;
+        }
+
+        .toggle-item input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .toggle-track {
+            position: relative;
+            width: 46px;
+            height: 26px;
+            border-radius: 999px;
+            background: #cbd5e1;
+            transition: background-color 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .toggle-track::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            transition: transform 0.25s ease;
+        }
+
+        .toggle-item input:checked + .toggle-track {
+            background: #19A6AF;
+        }
+
+        .toggle-item input:checked + .toggle-track::after {
+            transform: translateX(20px);
+        }
+
+        .upload-box {
+            width: 100%;
+            min-height: 140px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            background: #F7F7F7;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-box:hover {
+            border-color: #19A6AF;
+            background: #fff;
+        }
+
+        .upload-box.has-file {
+            border-style: solid;
+            border-color: #19A6AF;
+            background: #fff;
+            padding: 8px;
+        }
+
+        .upload-box input[type="file"] {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 28px;
+            color: #19A6AF;
+            line-height: 1;
+        }
+
+        .upload-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #222;
+        }
+
+        .upload-hint {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .upload-preview {
+            max-width: 100%;
+            max-height: 180px;
+            border-radius: 8px;
+            object-fit: contain;
+            display: none;
+        }
+
+        .upload-box.has-file .upload-icon,
+        .upload-box.has-file .upload-title,
+        .upload-box.has-file .upload-hint {
+            display: none;
+        }
+
+        .upload-box.has-file .upload-preview {
+            display: block;
+        }
+
+        .upload-remove {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-box.has-file .upload-remove {
+            display: flex;
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            width: 100%;
+            padding: 12px 46px 12px 14px;
+            font-size: 15px;
+            color: #222;
+            background: #F7F7F7;
+            border: 1px solid #D9ECEF;
+            border-radius: 12px;
+            outline: none;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .password-wrap input:focus {
+            background: #ffffff;
+            border-color: #19A6AF;
+        }
+
+        .password-eye {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            color: #6b7280;
+            transition: background-color 0.2s ease;
+        }
+
+        .password-eye:hover {
+            background: #eef2f7;
+        }
+
+        .password-eye svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .password-eye .eye-off {
+            display: none;
+        }
+
+        .password-eye.is-visible .eye-on {
+            display: none;
+        }
+
+        .password-eye.is-visible .eye-off {
+            display: block;
+        }
+
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            stroke: #8c93a3;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #0f2c59;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-input::placeholder {
+            color: #8c93a3;
+        }
+
+        .search-input:focus {
+            border-color: #19A6AF;
+            box-shadow: 0 0 0 3px rgba(25, 166, 175, 0.15);
+        }
+
+        .date-wrap {
+            position: relative;
+        }
+
+        .date-wrap input {
+            width: 100%;
+            padding: 12px 44px 12px 14px;
+            font-size: 15px;
+            color: #222;
+            background: #F7F7F7;
+            border: 1px solid #D9ECEF;
+            border-radius: 12px;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .date-wrap input:focus {
+            background: #ffffff;
+            border-color: #19A6AF;
+        }
+
+        .date-wrap input::-webkit-calendar-picker-indicator {
+            opacity: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .date-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            stroke: #19A6AF;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+
+        .range-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .range-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .range-value {
+            font-weight: 700;
+            color: #19A6AF;
+        }
+
+        .range-input {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(
+                to right,
+                #19A6AF 0%,
+                #19A6AF var(--val, 50%),
+                #e2e8f0 var(--val, 50%),
+                #e2e8f0 100%
+            );
+            appearance: none;
+            -webkit-appearance: none;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .range-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid #19A6AF;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+        .range-input::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid #19A6AF;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=photo_camera&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="field-wrapper">
+        <label class="field-label" for="message">Message</label>
+        <textarea id="message" class="field-base field-textarea" placeholder="Write your message..."></textarea>
+    </div>
+
+    <div class="field-wrapper">
+        <label class="field-label" for="city">City</label>
+        <div class="field-select-wrap">
+            <select id="city" class="field-base field-select">
+                <option value="">Select your city</option>
+                <option>Mumbai</option>
+                <option>Delhi</option>
+                <option>Bengaluru</option>
+                <option>Chennai</option>
+                <option>Kolkata</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="field-wrapper">
+        <span class="field-label">Gender</span>
+        <div class="radio-group">
+            <label class="radio-item">
+                <input type="radio" name="gender" value="male" checked>
+                <span class="radio-mark"></span>
+                Male
+            </label>
+            <label class="radio-item">
+                <input type="radio" name="gender" value="female">
+                <span class="radio-mark"></span>
+                Female
+            </label>
+        </div>
+    </div>
+
+    <div class="field-wrapper">
+        <span class="field-label">Agreements</span>
+        <label class="check-item">
+            <input type="checkbox" id="terms" checked>
+            <span class="check-mark"></span>
+            I agree to the Terms &amp; Conditions and Privacy Policy.
+        </label>
+    </div>
+
+    <div class="field-wrapper">
+        <span class="field-label">Preferences</span>
+        <label class="toggle-item">
+            <input type="checkbox" id="notifications" checked>
+            <span class="toggle-track"></span>
+            Enable notifications
+        </label>
+    </div>
+
+    <div class="field-wrapper">
+        <label class="field-label" for="uploadInput">Profile Image</label>
+        <label class="upload-box" id="uploadBox" for="uploadInput">
+            <span class="upload-icon"><span class="ms" aria-hidden="true">photo_camera</span></span>
+            <span class="upload-title">Tap to upload</span>
+            <span class="upload-hint">PNG or JPG, up to 5 MB</span>
+            <img id="uploadPreview" class="upload-preview" alt="Preview">
+            <button type="button" class="upload-remove" id="uploadRemove" aria-label="Remove">&times;</button>
+        </label>
+        <input type="file" id="uploadInput" accept="image/*">
+    </div>
+
+    <div class="field-wrapper">
+        <label class="field-label" for="password">Password</label>
+        <div class="password-wrap">
+            <input type="password" id="password" placeholder="Enter your password">
+            <button type="button" class="password-eye" id="passwordEye" aria-label="Toggle password">
+                <svg class="eye-on" viewBox="0 0 24 24">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-off" viewBox="0 0 24 24">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="field-wrapper">
+        <label class="field-label" for="search">Search</label>
+        <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="search" class="search-input" placeholder="Search retailer or city">
+        </div>
+    </div>
+
+    <div class="field-wrapper">
+        <label class="field-label" for="dob">Date of Birth</label>
+        <div class="date-wrap">
+            <input type="date" id="dob">
+            <svg class="date-icon" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+        </div>
+    </div>
+
+    <div class="field-wrapper">
+        <div class="range-top">
+            <span class="field-label" style="margin:0;">Price Range</span>
+            <span class="range-value" id="rangeValue">₹5,000</span>
+        </div>
+        <div class="range-wrap">
+            <input type="range" id="range" class="range-input" min="0" max="10000" step="500" value="5000" style="--val: 50%">
+            <div class="range-top">
+                <span>₹0</span>
+                <span>₹10,000</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadInput = document.getElementById("uploadInput");
+        const uploadBox = document.getElementById("uploadBox");
+        const uploadPreview = document.getElementById("uploadPreview");
+        const uploadRemove = document.getElementById("uploadRemove");
+
+        uploadInput.addEventListener("change", function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+                alert("Please choose an image file.");
+                this.value = "";
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert("Image must be under 5 MB.");
+                this.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                uploadPreview.src = e.target.result;
+                uploadBox.classList.add("has-file");
+            };
+            reader.readAsDataURL(file);
+        });
+
+        uploadRemove.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadInput.value = "";
+            uploadPreview.src = "";
+            uploadBox.classList.remove("has-file");
+        });
+
+        const passwordInput = document.getElementById("password");
+        const passwordEye = document.getElementById("passwordEye");
+
+        passwordEye.addEventListener("click", function () {
+            const isVisible = passwordInput.type === "text";
+            passwordInput.type = isVisible ? "password" : "text";
+            passwordEye.classList.toggle("is-visible", !isVisible);
+        });
+
+        const range = document.getElementById("range");
+        const rangeValue = document.getElementById("rangeValue");
+
+        function updateRange() {
+            const min = Number(range.min);
+            const max = Number(range.max);
+            const val = Number(range.value);
+            const pct = ((val - min) / (max - min)) * 100;
+            range.style.setProperty("--val", pct + "%");
+            rangeValue.textContent = "₹" + val.toLocaleString("en-IN");
+        }
+
+        range.addEventListener("input", updateRange);
+        updateRange();
+    </script>
+</body>
+</html>

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Visualization | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .bar-chart {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .bar-chart-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 16px;
+        }
+
+        .bar-chart-body {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            height: 140px;
+            padding-bottom: 20px;
+            position: relative;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .bar {
+            width: 100%;
+            max-width: 28px;
+            border-radius: 6px 6px 0 0;
+            background: linear-gradient(180deg, #4cc9f0, #4361ee);
+            transition: height 0.6s ease, opacity 0.2s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .bar:hover {
+            opacity: 0.85;
+        }
+
+        .bar.alt {
+            background: linear-gradient(180deg, #4bb543, #2e7d32);
+        }
+
+        .bar.warn {
+            background: linear-gradient(180deg, #f0ad00, #c88a00);
+        }
+
+        .bar-labels {
+            display: flex;
+            gap: 10px;
+            padding-top: 8px;
+        }
+
+        .bar-label {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .donut-wrap {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .donut {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            flex-shrink: 0;
+        }
+
+        .donut svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .donut circle {
+            fill: none;
+            stroke-width: 18;
+        }
+
+        .donut .donut-bg {
+            stroke: #f1f3f7;
+        }
+
+        .donut .donut-seg {
+            transition: stroke-dashoffset 0.8s ease;
+            stroke-linecap: butt;
+        }
+
+        .donut-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .donut-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1;
+        }
+
+        .donut-label {
+            font-size: 10px;
+            color: #6b7280;
+            margin-top: 3px;
+        }
+
+        .donut-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .legend-value {
+            margin-left: auto;
+            color: #6b7280;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .line-chart {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .line-chart-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+
+        .line-chart-meta {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 14px;
+        }
+
+        .line-chart-meta strong {
+            color: #2e7d32;
+            font-weight: 700;
+        }
+
+        .line-chart svg {
+            width: 100%;
+            height: 140px;
+            overflow: visible;
+        }
+
+        .line-chart path.line-path {
+            fill: none;
+            stroke: #4361ee;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 600;
+            stroke-dashoffset: 600;
+            animation: drawLine 1.4s ease forwards;
+        }
+
+        @keyframes drawLine {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .line-chart path.fill-path {
+            fill: url(#lineGradient);
+            opacity: 0.3;
+        }
+
+        .line-chart circle.point {
+            fill: #ffffff;
+            stroke: #4361ee;
+            stroke-width: 2.5;
+            cursor: pointer;
+            transition: r 0.15s ease;
+        }
+
+        .line-chart circle.point:hover {
+            r: 6;
+        }
+
+        .line-chart .axis-line {
+            stroke: #e5e7eb;
+            stroke-width: 1;
+            stroke-dasharray: 4 4;
+        }
+
+        .line-chart-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+
+        .sparkline-row {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 16px 18px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .sparkline-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 110px;
+        }
+
+        .sparkline-label {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .sparkline-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1.1;
+        }
+
+        .sparkline-change {
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .sparkline-change.up {
+            color: #2e7d32;
+        }
+
+        .sparkline-change.down {
+            color: #d32f2f;
+        }
+
+        .sparkline-svg {
+            flex: 1;
+            height: 44px;
+        }
+
+        .sparkline-svg path.spark-line {
+            fill: none;
+            stroke: #4361ee;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .sparkline-svg path.spark-line.red {
+            stroke: #d32f2f;
+        }
+
+        .heatmap {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .heatmap-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 12px;
+        }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 4px;
+        }
+
+        .heatmap-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 3px;
+            background: #f1f5f9;
+            transition: transform 0.15s ease;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.2);
+        }
+
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            color: #6b7280;
+            font-weight: 600;
+            margin-top: 12px;
+            justify-content: flex-end;
+        }
+
+        .heatmap-legend-scale {
+            display: flex;
+            gap: 2px;
+        }
+
+        .heatmap-legend-cell {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .stacked-bar {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .stacked-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 12px;
+        }
+
+        .stacked-track {
+            display: flex;
+            height: 24px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f1f5f9;
+        }
+
+        .stacked-segment {
+            height: 100%;
+            transition: flex-basis 0.4s ease;
+            cursor: pointer;
+        }
+
+        .stacked-segment:hover {
+            filter: brightness(1.1);
+        }
+
+        .stacked-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .stacked-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: #374151;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Bar Chart</span>
+        <div class="bar-chart">
+            <div class="bar-chart-title">Weekly Scans</div>
+            <div class="bar-chart-body" id="barBody">
+                <div class="bar-col"><div class="bar" style="height:0%;" data-height="45"></div></div>
+                <div class="bar-col"><div class="bar alt" style="height:0%;" data-height="65"></div></div>
+                <div class="bar-col"><div class="bar" style="height:0%;" data-height="80"></div></div>
+                <div class="bar-col"><div class="bar warn" style="height:0%;" data-height="55"></div></div>
+                <div class="bar-col"><div class="bar" style="height:0%;" data-height="90"></div></div>
+                <div class="bar-col"><div class="bar alt" style="height:0%;" data-height="70"></div></div>
+                <div class="bar-col"><div class="bar" style="height:0%;" data-height="60"></div></div>
+            </div>
+            <div class="bar-labels">
+                <span class="bar-label">Mon</span>
+                <span class="bar-label">Tue</span>
+                <span class="bar-label">Wed</span>
+                <span class="bar-label">Thu</span>
+                <span class="bar-label">Fri</span>
+                <span class="bar-label">Sat</span>
+                <span class="bar-label">Sun</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Donut Chart</span>
+        <div class="donut-wrap">
+            <div class="donut">
+                <svg viewBox="0 0 100 100">
+                    <circle class="donut-bg" cx="50" cy="50" r="38"></circle>
+                    <circle class="donut-seg" cx="50" cy="50" r="38" stroke="#4361ee" stroke-dasharray="238.76" stroke-dashoffset="238.76" data-pct="55"></circle>
+                </svg>
+                <div class="donut-center">
+                    <div class="donut-value" id="donutValue">0%</div>
+                    <div class="donut-label">Completed</div>
+                </div>
+            </div>
+            <div class="donut-legend">
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#4361ee;"></span>
+                    Enrolled
+                    <span class="legend-value">28</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#f0ad00;"></span>
+                    Pending
+                    <span class="legend-value">07</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#e5e7eb;"></span>
+                    Not started
+                    <span class="legend-value">05</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Line Chart</span>
+        <div class="line-chart">
+            <div class="line-chart-title">Vouchers Won</div>
+            <div class="line-chart-meta">This month <strong>+24%</strong> vs last month</div>
+            <svg viewBox="0 0 300 140" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="lineGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#4361ee" stop-opacity="0.5"></stop>
+                        <stop offset="100%" stop-color="#4361ee" stop-opacity="0"></stop>
+                    </linearGradient>
+                </defs>
+                <line class="axis-line" x1="0" y1="35" x2="300" y2="35"></line>
+                <line class="axis-line" x1="0" y1="70" x2="300" y2="70"></line>
+                <line class="axis-line" x1="0" y1="105" x2="300" y2="105"></line>
+                <path class="fill-path" d="M 0 110 L 50 80 L 100 95 L 150 55 L 200 70 L 250 30 L 300 45 L 300 140 L 0 140 Z"></path>
+                <path class="line-path" d="M 0 110 L 50 80 L 100 95 L 150 55 L 200 70 L 250 30 L 300 45"></path>
+                <circle class="point" cx="0" cy="110" r="4"></circle>
+                <circle class="point" cx="50" cy="80" r="4"></circle>
+                <circle class="point" cx="100" cy="95" r="4"></circle>
+                <circle class="point" cx="150" cy="55" r="4"></circle>
+                <circle class="point" cx="200" cy="70" r="4"></circle>
+                <circle class="point" cx="250" cy="30" r="4"></circle>
+                <circle class="point" cx="300" cy="45" r="4"></circle>
+            </svg>
+            <div class="line-chart-labels">
+                <span>Week 1</span>
+                <span>Week 2</span>
+                <span>Week 3</span>
+                <span>Week 4</span>
+                <span>Week 5</span>
+                <span>Week 6</span>
+                <span>Week 7</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Sparkline</span>
+        <div class="sparkline-row">
+            <div class="sparkline-info">
+                <span class="sparkline-label">Total Winnings</span>
+                <span class="sparkline-value">₹5,000</span>
+                <span class="sparkline-change up">+12% this week</span>
+            </div>
+            <svg class="sparkline-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
+                <path class="spark-line" d="M 0 30 L 15 25 L 30 28 L 45 20 L 60 18 L 75 12 L 90 15 L 100 8"></path>
+            </svg>
+        </div>
+        <div class="sparkline-row">
+            <div class="sparkline-info">
+                <span class="sparkline-label">Outlets Pending</span>
+                <span class="sparkline-value">07</span>
+                <span class="sparkline-change down">-3% this week</span>
+            </div>
+            <svg class="sparkline-svg" viewBox="0 0 100 40" preserveAspectRatio="none">
+                <path class="spark-line red" d="M 0 10 L 15 15 L 30 12 L 45 20 L 60 22 L 75 25 L 90 22 L 100 30"></path>
+            </svg>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Heatmap</span>
+        <div class="heatmap">
+            <div class="heatmap-title">Daily Activity (last 30 days)</div>
+            <div class="heatmap-grid" id="heatmapGrid"></div>
+            <div class="heatmap-legend">
+                <span>Less</span>
+                <div class="heatmap-legend-scale">
+                    <div class="heatmap-legend-cell" style="background:#f1f5f9;"></div>
+                    <div class="heatmap-legend-cell" style="background:#c7e9eb;"></div>
+                    <div class="heatmap-legend-cell" style="background:#7dd0d4;"></div>
+                    <div class="heatmap-legend-cell" style="background:#19A6AF;"></div>
+                    <div class="heatmap-legend-cell" style="background:#0d8387;"></div>
+                </div>
+                <span>More</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Stacked Bar</span>
+        <div class="stacked-bar">
+            <div class="stacked-title">Outlet Status Breakdown</div>
+            <div class="stacked-track">
+                <div class="stacked-segment" style="flex-basis: 60%; background: #4bb543;"></div>
+                <div class="stacked-segment" style="flex-basis: 25%; background: #f0ad00;"></div>
+                <div class="stacked-segment" style="flex-basis: 10%; background: #d32f2f;"></div>
+                <div class="stacked-segment" style="flex-basis: 5%; background: #cbd5e1;"></div>
+            </div>
+            <div class="stacked-legend">
+                <span class="stacked-legend-item">
+                    <span class="legend-dot" style="background:#4bb543;"></span>
+                    Enrolled · 60%
+                </span>
+                <span class="stacked-legend-item">
+                    <span class="legend-dot" style="background:#f0ad00;"></span>
+                    Pending · 25%
+                </span>
+                <span class="stacked-legend-item">
+                    <span class="legend-dot" style="background:#d32f2f;"></span>
+                    Rejected · 10%
+                </span>
+                <span class="stacked-legend-item">
+                    <span class="legend-dot" style="background:#cbd5e1;"></span>
+                    Not started · 5%
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const bars = document.querySelectorAll("#barBody .bar");
+        bars.forEach(function (bar, i) {
+            setTimeout(function () {
+                bar.style.height = bar.dataset.height + "%";
+            }, 200 + i * 80);
+        });
+
+        const donutSeg = document.querySelector(".donut-seg");
+        const donutValue = document.getElementById("donutValue");
+        const CIRCUMFERENCE = 2 * Math.PI * 38;
+
+        function animateDonut(targetPct) {
+            let current = 0;
+            const interval = setInterval(function () {
+                current += 1;
+                if (current >= targetPct) {
+                    current = targetPct;
+                    clearInterval(interval);
+                }
+                const offset = CIRCUMFERENCE - (CIRCUMFERENCE * current) / 100;
+                donutSeg.style.strokeDashoffset = offset;
+                donutValue.textContent = current + "%";
+            }, 20);
+        }
+
+        setTimeout(function () {
+            animateDonut(55);
+        }, 300);
+
+        const heatmapGrid = document.getElementById("heatmapGrid");
+        const heatColors = ["#f1f5f9", "#c7e9eb", "#7dd0d4", "#19A6AF", "#0d8387"];
+
+        for (let i = 0; i < 30; i++) {
+            const cell = document.createElement("div");
+            cell.className = "heatmap-cell";
+            const intensity = Math.floor(Math.random() * heatColors.length);
+            cell.style.background = heatColors[intensity];
+            cell.title = "Activity level: " + intensity + "/4";
+            heatmapGrid.appendChild(cell);
+        }
+    </script>
+</body>
+</html>

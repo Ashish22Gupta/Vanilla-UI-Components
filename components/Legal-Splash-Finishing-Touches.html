@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal, Splash &amp; Finishing Touches | Component</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            font-family: sans-serif;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .legal-screen {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+
+        .legal-head {
+            padding: 18px 20px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+        }
+
+        .legal-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .legal-subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .legal-scroll {
+            max-height: 240px;
+            overflow-y: auto;
+            padding: 18px 20px;
+            font-size: 12px;
+            line-height: 1.65;
+            color: #4b5563;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .legal-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .legal-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .legal-scroll h4 {
+            font-size: 12px;
+            font-weight: 700;
+            color: #212529;
+            margin: 14px 0 6px;
+        }
+
+        .legal-scroll h4:first-child {
+            margin-top: 0;
+        }
+
+        .legal-scroll p {
+            margin-bottom: 8px;
+        }
+
+        .legal-scroll ul {
+            padding-left: 18px;
+            margin: 4px 0 10px;
+        }
+
+        .legal-scroll li {
+            margin-bottom: 4px;
+        }
+
+        .legal-scroll strong {
+            color: #212529;
+            font-weight: 700;
+        }
+
+        .legal-scroll-progress {
+            height: 3px;
+            background: #f1f3f7;
+        }
+
+        .legal-scroll-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            transition: width 0.1s ease;
+        }
+
+        .legal-footer {
+            padding: 16px 20px;
+        }
+
+        .legal-consent {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #f7f9fb;
+            margin-bottom: 14px;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .legal-consent:hover {
+            background: #f1f5f9;
+        }
+
+        .legal-consent.is-checked {
+            background: rgba(67, 97, 238, 0.06);
+            border-color: rgba(67, 97, 238, 0.3);
+        }
+
+        .legal-consent input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .legal-check {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 5px;
+            background: #ffffff;
+            flex-shrink: 0;
+            margin-top: 1px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .legal-check::after {
+            content: "";
+            width: 5px;
+            height: 10px;
+            border: solid #ffffff;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg) translate(-1px, -1px) scale(0);
+            transition: transform 0.15s ease;
+            margin-bottom: 2px;
+        }
+
+        .legal-consent input:checked + .legal-check {
+            background: #4361ee;
+            border-color: #4361ee;
+        }
+
+        .legal-consent input:checked + .legal-check::after {
+            transform: rotate(45deg) translate(-1px, -1px) scale(1);
+        }
+
+        .legal-consent-text {
+            font-size: 12px;
+            color: #374151;
+            line-height: 1.55;
+        }
+
+        .legal-consent-text a {
+            color: #4361ee;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        .legal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .legal-btn {
+            flex: 1;
+            padding: 11px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s ease;
+        }
+
+        .legal-btn:hover:not(:disabled) {
+            filter: brightness(1.05);
+        }
+
+        .legal-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .legal-btn-ghost {
+            background: #f1f3f7;
+            color: #6b7280;
+        }
+
+        .legal-btn-primary {
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+        }
+
+        .splash-demo {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(67, 97, 238, 0.25);
+            cursor: pointer;
+        }
+
+        .splash-demo::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 40%);
+        }
+
+        .splash-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .splash-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            backdrop-filter: blur(10px);
+            animation: logoPulse 2s ease-in-out infinite;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes logoPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+            }
+            50% {
+                transform: scale(1.04);
+                box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        .splash-name {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .splash-tagline {
+            font-size: 12px;
+            opacity: 0.85;
+            font-weight: 500;
+        }
+
+        .splash-loader {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            z-index: 2;
+        }
+
+        .splash-loader-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            animation: splashDot 1.4s ease-in-out infinite;
+        }
+
+        .splash-loader-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .splash-loader-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes splashDot {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+            30% {
+                transform: translateY(-6px);
+                opacity: 1;
+            }
+        }
+
+        .splash-hint {
+            position: absolute;
+            bottom: 12px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 10px;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .empty-states-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .empty-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            padding: 28px 20px;
+            text-align: center;
+        }
+
+        .empty-illustration {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            position: relative;
+        }
+
+        .empty-illustration::before,
+        .empty-illustration::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.5;
+        }
+
+        .empty-illustration::before {
+            inset: -8px;
+            border: 2px dashed currentColor;
+        }
+
+        .empty-illustration::after {
+            inset: -18px;
+            border: 1px solid currentColor;
+            opacity: 0.2;
+        }
+
+        .empty-illustration-inbox {
+            background: rgba(67, 97, 238, 0.1);
+            color: #4361ee;
+        }
+
+        .empty-illustration-search {
+            background: rgba(240, 173, 0, 0.1);
+            color: #c88a00;
+        }
+
+        .empty-illustration-error {
+            background: rgba(211, 47, 47, 0.1);
+            color: #d32f2f;
+        }
+
+        .empty-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 6px;
+        }
+
+        .empty-text {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.55;
+            margin-bottom: 16px;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .empty-cta {
+            padding: 9px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: filter 0.15s ease;
+        }
+
+        .empty-cta:hover {
+            filter: brightness(1.05);
+        }
+
+        .card-3d-wrap {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+            height: 200px;
+        }
+
+        .card-3d {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .card-3d.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-3d-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            overflow: hidden;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-3d-front {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            color: #ffffff;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            height: 100%;
+        }
+
+        .card-3d-front::before {
+            content: "";
+            position: absolute;
+            top: -40%;
+            right: -20%;
+            width: 80%;
+            height: 180%;
+            background: radial-gradient(circle, rgba(76, 201, 240, 0.25) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .card-3d-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-3d-brand {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .card-3d-chip {
+            width: 38px;
+            height: 28px;
+            border-radius: 5px;
+            background: linear-gradient(135deg, #f0ad00, #c88a00);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-3d-chip::before,
+        .card-3d-chip::after {
+            content: "";
+            position: absolute;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .card-3d-chip::before {
+            left: 0;
+            right: 0;
+            top: 33%;
+            height: 1px;
+        }
+
+        .card-3d-chip::after {
+            left: 0;
+            right: 0;
+            top: 66%;
+            height: 1px;
+        }
+
+        .card-3d-number {
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            position: relative;
+            z-index: 2;
+            margin: 8px 0;
+        }
+
+        .card-3d-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-3d-label {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            opacity: 0.6;
+            text-transform: uppercase;
+        }
+
+        .card-3d-value {
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .card-3d-back {
+            background: linear-gradient(135deg, #374151, #1f2937);
+            color: #ffffff;
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-3d-stripe {
+            height: 40px;
+            background: #111827;
+            margin-top: 20px;
+        }
+
+        .card-3d-back-body {
+            padding: 14px 22px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .card-3d-cvv-row {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-3d-cvv-label {
+            font-size: 10px;
+            opacity: 0.7;
+            font-weight: 600;
+        }
+
+        .card-3d-cvv-value {
+            padding: 4px 12px;
+            background: #ffffff;
+            color: #212529;
+            font-family: monospace;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 4px;
+            letter-spacing: 2px;
+        }
+
+        .card-3d-disclaimer {
+            font-size: 9px;
+            line-height: 1.5;
+            opacity: 0.6;
+            margin-top: auto;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=check,emoji_events,inbox,search,warning&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Legal / T&amp;C Acceptance</span>
+        <div class="legal-screen">
+            <div class="legal-head">
+                <div class="legal-title">Terms &amp; Conditions</div>
+                <div class="legal-subtitle">Please read carefully before proceeding</div>
+            </div>
+
+            <div class="legal-scroll" id="legalScroll">
+                <h4>1. Eligibility</h4>
+                <p>You must be at least <strong>18 years old</strong> and operate a valid registered retail outlet to participate in this campaign. Enrollment is subject to verification.</p>
+
+                <h4>2. Earning Rewards</h4>
+                <p>Points are earned by scanning QR codes, uploading purchase bills, and referring new outlets. Bills must be uploaded within <strong>7 days</strong> of purchase and must clearly show the outlet name and date.</p>
+
+                <h4>3. Verification</h4>
+                <p>All bill uploads and outlet enrollments undergo verification within <strong>24–48 hours</strong>. Fraudulent uploads may result in account suspension.</p>
+
+                <h4>4. Redemption</h4>
+                <p>Vouchers are valid for <strong>30 days</strong> from the date of issue. Redemption is subject to each brand's own terms. Once redeemed, vouchers cannot be reissued.</p>
+
+                <h4>5. Privacy</h4>
+                <p>We collect location data for outlet verification, device information for security, and usage analytics for improving the service. We never sell your data to third parties.</p>
+
+                <h4>6. Modification</h4>
+                <p>The campaign organizer reserves the right to modify the scheme, eligibility criteria, or reward structure at any time with reasonable prior notice.</p>
+
+                <h4>7. Governing Law</h4>
+                <p>These terms are governed by the laws of India. Any disputes are subject to the exclusive jurisdiction of the courts in Mumbai, Maharashtra.</p>
+            </div>
+
+            <div class="legal-scroll-progress">
+                <div class="legal-scroll-progress-fill" id="legalProgress"></div>
+            </div>
+
+            <div class="legal-footer">
+                <label class="legal-consent" id="legalConsentLabel">
+                    <input type="checkbox" id="legalConsent">
+                    <span class="legal-check"></span>
+                    <span class="legal-consent-text">
+                        I have read and agree to the <a href="#">Terms &amp; Conditions</a> and <a href="#">Privacy Policy</a>.
+                    </span>
+                </label>
+
+                <div class="legal-actions">
+                    <button class="legal-btn legal-btn-ghost" id="legalDecline">Decline</button>
+                    <button class="legal-btn legal-btn-primary" id="legalAccept" disabled>Accept &amp; Continue</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Onboarding Splash Screen</span>
+        <div class="splash-demo" id="splashDemo">
+            <div class="splash-content">
+                <div class="splash-logo"><span class="ms" aria-hidden="true">emoji_events</span></div>
+                <div class="splash-name">Campaign Rewards</div>
+                <div class="splash-tagline">Earn. Redeem. Repeat.</div>
+            </div>
+            <div class="splash-loader">
+                <div class="splash-loader-dot"></div>
+                <div class="splash-loader-dot"></div>
+                <div class="splash-loader-dot"></div>
+            </div>
+            <div class="splash-hint">Tap to simulate loading</div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Illustrated Empty States</span>
+        <div class="empty-states-grid">
+            <div class="empty-card">
+                <div class="empty-illustration empty-illustration-inbox"><span class="ms" aria-hidden="true">inbox</span></div>
+                <div class="empty-title">Inbox zero!</div>
+                <div class="empty-text">
+                    You've read all your notifications. New updates will appear here as they arrive.
+                </div>
+                <button class="empty-cta">Refresh</button>
+            </div>
+
+            <div class="empty-card">
+                <div class="empty-illustration empty-illustration-search"><span class="ms" aria-hidden="true">search</span></div>
+                <div class="empty-title">No results found</div>
+                <div class="empty-text">
+                    Nothing matched your search. Try a different keyword or clear your filters.
+                </div>
+                <button class="empty-cta">Clear filters</button>
+            </div>
+
+            <div class="empty-card">
+                <div class="empty-illustration empty-illustration-error"><span class="ms" aria-hidden="true">warning</span></div>
+                <div class="empty-title">Couldn't load data</div>
+                <div class="empty-text">
+                    We ran into an issue. Check your connection and try again.
+                </div>
+                <button class="empty-cta">Retry</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Payment Card (3D Flip)</span>
+        <div class="card-3d-wrap">
+            <div class="card-3d" id="card3d">
+                <div class="card-3d-face card-3d-front">
+                    <div class="card-3d-top">
+                        <div class="card-3d-brand">Campaign Rewards</div>
+                        <div class="card-3d-chip"></div>
+                    </div>
+                    <div class="card-3d-number">•••• •••• •••• 7481</div>
+                    <div class="card-3d-bottom">
+                        <div>
+                            <div class="card-3d-label">Card Holder</div>
+                            <div class="card-3d-value">Ashish KUMAR</div>
+                        </div>
+                        <div>
+                            <div class="card-3d-label">Expires</div>
+                            <div class="card-3d-value">10/28</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-3d-face card-3d-back">
+                    <div class="card-3d-stripe"></div>
+                    <div class="card-3d-back-body">
+                        <div class="card-3d-cvv-row">
+                            <span class="card-3d-cvv-label">CVV</span>
+                            <span class="card-3d-cvv-value">•••</span>
+                        </div>
+                        <div class="card-3d-disclaimer">
+                            This card is issued as a reward. It is not linked to any bank account. For queries, contact support@campaign.example.com
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="text-align:center;font-size:11px;color:#9ca3af;font-weight:600;">
+            Tap the card to flip
+        </div>
+    </div>
+
+    <script>
+        const legalScroll = document.getElementById("legalScroll");
+        const legalProgress = document.getElementById("legalProgress");
+        const legalConsent = document.getElementById("legalConsent");
+        const legalConsentLabel = document.getElementById("legalConsentLabel");
+        const legalAccept = document.getElementById("legalAccept");
+        const legalDecline = document.getElementById("legalDecline");
+
+        function updateLegalProgress() {
+            const scrollTop = legalScroll.scrollTop;
+            const scrollHeight = legalScroll.scrollHeight - legalScroll.clientHeight;
+            const pct = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 100;
+            legalProgress.style.width = pct + "%";
+        }
+
+        legalScroll.addEventListener("scroll", updateLegalProgress);
+        updateLegalProgress();
+
+        legalConsent.addEventListener("change", function () {
+            legalAccept.disabled = !this.checked;
+            legalConsentLabel.classList.toggle("is-checked", this.checked);
+        });
+
+        legalAccept.addEventListener("click", function () {
+            this.innerHTML = "<span class=ms>check</span> Accepted";
+            this.style.background = "#4bb543";
+            this.disabled = true;
+            legalDecline.style.display = "none";
+        });
+
+        legalDecline.addEventListener("click", function () {
+            legalConsent.checked = false;
+            legalAccept.disabled = true;
+            legalConsentLabel.classList.remove("is-checked");
+            this.textContent = "Declined";
+            this.style.background = "#fef2f2";
+            this.style.color = "#d32f2f";
+        });
+
+        const splashDemo = document.getElementById("splashDemo");
+        const splashHint = splashDemo.querySelector(".splash-hint");
+        const splashLoader = splashDemo.querySelector(".splash-loader");
+        const splashContent = splashDemo.querySelector(".splash-content");
+
+        splashDemo.addEventListener("click", function () {
+            splashContent.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+            splashContent.style.opacity = "0";
+            splashContent.style.transform = "scale(0.9)";
+            splashLoader.style.transition = "opacity 0.3s ease";
+            splashLoader.style.opacity = "0";
+            splashHint.style.opacity = "0";
+
+            setTimeout(function () {
+                splashContent.innerHTML =
+                    '<div class="splash-logo" style="animation:none;background:rgba(75,181,67,0.3);border-color:rgba(75,181,67,0.6);"><span class=ms>check</span></div>' +
+                    '<div class="splash-name">Welcome!</div>' +
+                    '<div class="splash-tagline">Loading your dashboard...</div>';
+                splashContent.style.opacity = "1";
+                splashContent.style.transform = "scale(1)";
+
+                setTimeout(function () {
+                    splashContent.style.opacity = "0";
+                    splashContent.style.transform = "scale(0.9)";
+
+                    setTimeout(function () {
+                        splashContent.innerHTML =
+                            '<div class="splash-logo"><span class=ms>emoji_events</span></div>' +
+                            '<div class="splash-name">Campaign Rewards</div>' +
+                            '<div class="splash-tagline">Earn. Redeem. Repeat.</div>';
+                        splashContent.style.opacity = "1";
+                        splashContent.style.transform = "scale(1)";
+                        splashLoader.style.opacity = "1";
+                        splashHint.style.opacity = "0.7";
+                    }, 400);
+                }, 1500);
+            }, 400);
+        });
+
+        const card3d = document.getElementById("card3d");
+        card3d.addEventListener("click", function () {
+            this.classList.toggle("is-flipped");
+        });
+    </script>
+</body>
+</html>

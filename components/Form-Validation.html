@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Validation | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .field-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .required-mark {
+            color: #d32f2f;
+            font-weight: 700;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 11px 14px;
+            font-size: 14px;
+            color: #212529;
+            background: #ffffff;
+            border: 1.5px solid #d1d5db;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .field-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .field-input:focus {
+            border-color: #4361ee;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.12);
+        }
+
+        .field-input.has-error {
+            border-color: #d32f2f;
+            background: #fef2f2;
+        }
+
+        .field-input.has-error:focus {
+            border-color: #d32f2f;
+            box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.12);
+        }
+
+        .field-input.has-success {
+            border-color: #4bb543;
+            background: #f0fdf4;
+        }
+
+        .field-input.has-success:focus {
+            border-color: #4bb543;
+            box-shadow: 0 0 0 3px rgba(75, 181, 67, 0.12);
+        }
+
+        .field-input.has-warning {
+            border-color: #f0ad00;
+            background: #fffbf0;
+        }
+
+        .field-input.has-warning:focus {
+            border-color: #f0ad00;
+            box-shadow: 0 0 0 3px rgba(240, 173, 0, 0.12);
+        }
+
+        .field-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            font-size: 12px;
+            line-height: 1.4;
+            margin-top: 2px;
+        }
+
+        .field-message-icon {
+            flex-shrink: 0;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        .field-message-error {
+            color: #b71c1c;
+        }
+
+        .field-message-error .field-message-icon {
+            background: #d32f2f;
+            color: #ffffff;
+        }
+
+        .field-message-success {
+            color: #2e7d32;
+        }
+
+        .field-message-success .field-message-icon {
+            background: #4bb543;
+            color: #ffffff;
+        }
+
+        .field-message-warning {
+            color: #8a6100;
+        }
+
+        .field-message-warning .field-message-icon {
+            background: #f0ad00;
+            color: #ffffff;
+        }
+
+        .field-hint {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+
+        .field-input-wrapper {
+            position: relative;
+        }
+
+        .field-state-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffffff;
+            pointer-events: none;
+        }
+
+        .has-error .field-state-icon {
+            display: inline-flex;
+            background: #d32f2f;
+        }
+
+        .has-success .field-state-icon {
+            display: inline-flex;
+            background: #4bb543;
+        }
+
+        .has-warning .field-state-icon {
+            display: inline-flex;
+            background: #f0ad00;
+        }
+
+        .field-input.has-error,
+        .field-input.has-success,
+        .field-input.has-warning {
+            padding-right: 44px;
+        }
+
+        .validation-summary {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-left: 4px solid #d32f2f;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+        }
+
+        .validation-summary-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #b71c1c;
+            margin-bottom: 8px;
+        }
+
+        .validation-summary-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #d32f2f;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .validation-summary-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .validation-summary-list li {
+            font-size: 12px;
+            color: #b71c1c;
+            line-height: 1.4;
+            padding-left: 14px;
+            position: relative;
+        }
+
+        .validation-summary-list li::before {
+            content: "•";
+            position: absolute;
+            left: 2px;
+            font-weight: 700;
+        }
+
+        .btn-primary {
+            padding: 11px 22px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: filter 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.05);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .async-field {
+            position: relative;
+        }
+
+        .async-indicator {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: none;
+        }
+
+        .async-indicator.is-loading {
+            display: inline-block;
+        }
+
+        .async-spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid #e2e8f0;
+            border-top-color: #4361ee;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .char-counter {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        .char-counter.is-over {
+            color: #d32f2f;
+        }
+
+        .form-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            padding: 24px;
+        }
+
+        .form-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+
+        .form-subtitle {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=check&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Input States</span>
+        <div class="field-group">
+            <label class="field-label">Default <span class="required-mark">*</span></label>
+            <div class="field-input-wrapper">
+                <input type="text" class="field-input" placeholder="Type something...">
+            </div>
+            <span class="field-hint">Help text goes here.</span>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Error state</label>
+            <div class="field-input-wrapper has-error">
+                <input type="text" class="field-input has-error" value="invalid-email" placeholder="Enter email">
+                <span class="field-state-icon">×</span>
+            </div>
+            <span class="field-message field-message-error">
+                <span class="field-message-icon">×</span>
+                Please enter a valid email address.
+            </span>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Success state</label>
+            <div class="field-input-wrapper has-success">
+                <input type="text" class="field-input has-success" value="user@example.com" placeholder="Enter email">
+                <span class="field-state-icon"><span class="ms" aria-hidden="true">check</span></span>
+            </div>
+            <span class="field-message field-message-success">
+                <span class="field-message-icon"><span class="ms" aria-hidden="true">check</span></span>
+                Email looks good.
+            </span>
+        </div>
+
+        <div class="field-group">
+            <label class="field-label">Warning state</label>
+            <div class="field-input-wrapper has-warning">
+                <input type="text" class="field-input has-warning" value="weak-password" placeholder="Enter password">
+                <span class="field-state-icon">!</span>
+            </div>
+            <span class="field-message field-message-warning">
+                <span class="field-message-icon">!</span>
+                Password is weak — consider adding numbers or symbols.
+            </span>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Validation Summary</span>
+        <div class="validation-summary">
+            <div class="validation-summary-title">
+                <span class="validation-summary-icon">!</span>
+                Please fix the following errors
+            </div>
+            <ul class="validation-summary-list">
+                <li>Full name is required</li>
+                <li>Enter a valid 10-digit mobile number</li>
+                <li>You must accept the Terms &amp; Conditions</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Live Validated Form</span>
+        <div class="form-card">
+            <div class="form-title">Create your account</div>
+            <div class="form-subtitle">All fields marked * are required</div>
+
+            <div id="liveForm">
+                <div class="field-group">
+                    <label class="field-label" for="liveName">Full Name <span class="required-mark">*</span></label>
+                    <div class="field-input-wrapper">
+                        <input type="text" id="liveName" class="field-input" placeholder="Enter your full name">
+                        <span class="field-state-icon"></span>
+                    </div>
+                    <span class="field-message" id="liveNameMsg"></span>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="liveEmail">Email <span class="required-mark">*</span></label>
+                    <div class="field-input-wrapper">
+                        <input type="email" id="liveEmail" class="field-input" placeholder="you@example.com">
+                        <span class="field-state-icon"></span>
+                    </div>
+                    <span class="field-message" id="liveEmailMsg"></span>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="liveMobile">Mobile Number <span class="required-mark">*</span></label>
+                    <div class="field-input-wrapper">
+                        <input type="tel" id="liveMobile" class="field-input" placeholder="98765 43210" maxlength="10">
+                        <span class="field-state-icon"></span>
+                    </div>
+                    <span class="field-message" id="liveMobileMsg"></span>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="liveUsername">Username <span class="required-mark">*</span></label>
+                    <div class="field-input-wrapper async-field">
+                        <input type="text" id="liveUsername" class="field-input" placeholder="Pick a username">
+                        <span class="async-indicator" id="liveUsernameSpinner">
+                            <span class="async-spinner"></span>
+                        </span>
+                    </div>
+                    <span class="field-message" id="liveUsernameMsg"></span>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="liveBio">Short Bio</label>
+                    <textarea id="liveBio" class="field-input" rows="3" maxlength="100" placeholder="Tell us about yourself"></textarea>
+                    <div class="char-counter" id="liveBioCounter">
+                        <span>Optional</span>
+                        <span><span id="liveBioLength">0</span> / 100</span>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;color:#374151;line-height:1.5;">
+                        <input type="checkbox" id="liveTerms" style="width:16px;height:16px;margin-top:2px;accent-color:#4361ee;">
+                        <span>I agree to the <strong>Terms &amp; Conditions</strong> and <strong>Privacy Policy</strong>.</span>
+                    </label>
+                    <span class="field-message" id="liveTermsMsg"></span>
+                </div>
+
+                <button class="btn-primary" id="liveSubmitBtn" style="width:100%;">Create Account</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setFieldState(input, messageEl, state, message) {
+            const wrapper = input.closest(".field-input-wrapper");
+
+            input.classList.remove("has-error", "has-success", "has-warning");
+            if (wrapper) wrapper.classList.remove("has-error", "has-success", "has-warning");
+
+            messageEl.className = "field-message";
+            messageEl.innerHTML = "";
+
+            if (!state) return;
+
+            input.classList.add("has-" + state);
+            if (wrapper) wrapper.classList.add("has-" + state);
+
+            const iconMap = { error: "×", success: "<span class=ms>check</span>", warning: "!" };
+            const stateIcon = wrapper ? wrapper.querySelector(".field-state-icon") : null;
+            if (stateIcon) stateIcon.innerHTML = iconMap[state];
+
+            messageEl.classList.add("field-message-" + state);
+            messageEl.innerHTML = '<span class="field-message-icon">' + iconMap[state] + "</span>" + message;
+        }
+
+        const liveName = document.getElementById("liveName");
+        const liveEmail = document.getElementById("liveEmail");
+        const liveMobile = document.getElementById("liveMobile");
+        const liveUsername = document.getElementById("liveUsername");
+        const liveBio = document.getElementById("liveBio");
+        const liveTerms = document.getElementById("liveTerms");
+        const liveSubmitBtn = document.getElementById("liveSubmitBtn");
+
+        function validateName() {
+            const val = liveName.value.trim();
+            if (!val) {
+                setFieldState(liveName, document.getElementById("liveNameMsg"), null, "");
+            } else if (val.length < 3) {
+                setFieldState(liveName, document.getElementById("liveNameMsg"), "error", "Name must be at least 3 characters.");
+            } else {
+                setFieldState(liveName, document.getElementById("liveNameMsg"), "success", "Looks good.");
+            }
+        }
+
+        function validateEmail() {
+            const val = liveEmail.value.trim();
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!val) {
+                setFieldState(liveEmail, document.getElementById("liveEmailMsg"), null, "");
+            } else if (!emailPattern.test(val)) {
+                setFieldState(liveEmail, document.getElementById("liveEmailMsg"), "error", "Enter a valid email address.");
+            } else {
+                setFieldState(liveEmail, document.getElementById("liveEmailMsg"), "success", "Email is valid.");
+            }
+        }
+
+        function validateMobile() {
+            const val = liveMobile.value.replace(/\D/g, "");
+            if (!val) {
+                setFieldState(liveMobile, document.getElementById("liveMobileMsg"), null, "");
+            } else if (val.length !== 10) {
+                setFieldState(liveMobile, document.getElementById("liveMobileMsg"), "error", "Enter a valid 10-digit mobile number.");
+            } else {
+                setFieldState(liveMobile, document.getElementById("liveMobileMsg"), "success", "Mobile number is valid.");
+            }
+        }
+
+        let usernameTimeout = null;
+        const takenUsernames = ["admin", "root", "test", "user"];
+
+        function validateUsername() {
+            const val = liveUsername.value.trim();
+            const msg = document.getElementById("liveUsernameMsg");
+            const spinner = document.getElementById("liveUsernameSpinner");
+
+            if (!val) {
+                spinner.classList.remove("is-loading");
+                setFieldState(liveUsername, msg, null, "");
+                return;
+            }
+
+            if (val.length < 3) {
+                spinner.classList.remove("is-loading");
+                setFieldState(liveUsername, msg, "error", "Username must be at least 3 characters.");
+                return;
+            }
+
+            spinner.classList.add("is-loading");
+
+            clearTimeout(usernameTimeout);
+            usernameTimeout = setTimeout(function () {
+                spinner.classList.remove("is-loading");
+                if (takenUsernames.includes(val.toLowerCase())) {
+                    setFieldState(liveUsername, msg, "error", "This username is already taken.");
+                } else {
+                    setFieldState(liveUsername, msg, "success", "Username is available.");
+                }
+            }, 900);
+        }
+
+        function validateTerms() {
+            const msg = document.getElementById("liveTermsMsg");
+            msg.className = "field-message";
+            msg.innerHTML = "";
+            if (!liveTerms.checked) {
+                msg.classList.add("field-message-error");
+                msg.innerHTML = '<span class="field-message-icon">×</span>You must accept the Terms & Conditions.';
+                return false;
+            }
+            return true;
+        }
+
+        liveName.addEventListener("input", validateName);
+        liveName.addEventListener("blur", validateName);
+        liveEmail.addEventListener("input", validateEmail);
+        liveEmail.addEventListener("blur", validateEmail);
+        liveMobile.addEventListener("input", function () {
+            let digits = this.value.replace(/\D/g, "");
+            if (digits.length > 10) digits = digits.slice(0, 10);
+            if (digits.length > 5) {
+                this.value = digits.slice(0, 5) + " " + digits.slice(5);
+            } else {
+                this.value = digits;
+            }
+            validateMobile();
+        });
+        liveMobile.addEventListener("blur", validateMobile);
+        liveUsername.addEventListener("input", validateUsername);
+        liveTerms.addEventListener("change", validateTerms);
+
+        liveBio.addEventListener("input", function () {
+            const len = this.value.length;
+            document.getElementById("liveBioLength").textContent = len;
+            document.getElementById("liveBioCounter").classList.toggle("is-over", len > 100);
+        });
+
+        liveSubmitBtn.addEventListener("click", function () {
+            validateName();
+            validateEmail();
+            validateMobile();
+            validateUsername();
+            const termsOk = validateTerms();
+
+            const hasErrors = document.querySelectorAll("#liveForm .field-input.has-error").length > 0 ||
+                document.querySelectorAll("#liveForm .field-message-error").length > 0 ||
+                !liveName.value.trim() ||
+                !liveEmail.value.trim() ||
+                !liveMobile.value.trim() ||
+                !liveUsername.value.trim() ||
+                !termsOk;
+
+            if (!hasErrors) {
+                liveSubmitBtn.textContent = "Creating account...";
+                liveSubmitBtn.disabled = true;
+                setTimeout(function () {
+                    liveSubmitBtn.innerHTML = "<span class=ms>check</span> Account Created";
+                    liveSubmitBtn.style.background = "linear-gradient(135deg, #4bb543, #2e7d32)";
+                }, 1200);
+            }
+        });
+    </script>
+</body>
+</html>

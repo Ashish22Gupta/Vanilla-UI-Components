@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamified | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .wheel-wrap {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: 0 auto;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-top: 22px solid #d32f2f;
+            z-index: 5;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            border: 6px solid #f0ad00;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            transition: transform 5s cubic-bezier(0.15, 0.9, 0.15, 1);
+            overflow: hidden;
+        }
+
+        .wheel-segment {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 50%;
+            height: 50%;
+            transform-origin: 0% 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-segment span {
+            position: absolute;
+            left: 30%;
+            top: 50%;
+            transform: translateY(-50%) rotate(90deg);
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+            white-space: nowrap;
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #f0ad00;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #212529;
+            cursor: pointer;
+            z-index: 4;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            transition: transform 0.15s ease;
+        }
+
+        .wheel-center:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+
+        .wheel-center:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .quiz-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5e7eb;
+        }
+
+        .quiz-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #6b7280;
+        }
+
+        .quiz-progress {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+
+        .quiz-progress-seg {
+            flex: 1;
+            height: 5px;
+            border-radius: 3px;
+            background: #e5e7eb;
+            transition: background-color 0.3s ease;
+        }
+
+        .quiz-progress-seg.is-done {
+            background: #4361ee;
+        }
+
+        .quiz-progress-seg.is-current {
+            background: #4cc9f0;
+        }
+
+        .quiz-question {
+            font-size: 16px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            background: #ffffff;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+            font-size: 14px;
+            color: #212529;
+        }
+
+        .quiz-option:hover {
+            border-color: #4cc9f0;
+            background: rgba(76, 201, 240, 0.04);
+        }
+
+        .quiz-option.is-selected {
+            border-color: #4361ee;
+            background: rgba(67, 97, 238, 0.06);
+            color: #4361ee;
+            font-weight: 700;
+        }
+
+        .quiz-option-marker {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: transparent;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .quiz-option.is-selected .quiz-option-marker {
+            background: #4361ee;
+            border-color: #4361ee;
+            color: #ffffff;
+        }
+
+        .leaderboard {
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5e7eb;
+        }
+
+        .leaderboard-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f3f7;
+            transition: background-color 0.15s ease;
+        }
+
+        .leaderboard-row:last-child {
+            border-bottom: none;
+        }
+
+        .leaderboard-row:hover {
+            background: #fafbfc;
+        }
+
+        .leaderboard-row.is-you {
+            background: rgba(67, 97, 238, 0.06);
+        }
+
+        .leaderboard-rank {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #eef2f7;
+            color: #6b7280;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .leaderboard-rank.gold {
+            background: linear-gradient(135deg, #ffd700, #f0ad00);
+            color: #ffffff;
+        }
+
+        .leaderboard-rank.silver {
+            background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+            color: #ffffff;
+        }
+
+        .leaderboard-rank.bronze {
+            background: linear-gradient(135deg, #d4a574, #a86b3c);
+            color: #ffffff;
+        }
+
+        .leaderboard-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .leaderboard-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .leaderboard-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .leaderboard-sub {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 1px;
+        }
+
+        .leaderboard-score {
+            font-size: 15px;
+            font-weight: 700;
+            color: #4361ee;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .winner-banner {
+            position: relative;
+            background: linear-gradient(90deg, rgba(222, 145, 0, 0.5) 2%, rgba(255, 220, 116, 0.5) 32%, rgba(222, 145, 0, 0.5) 93%);
+            border-radius: 12px;
+            padding: 18px 24px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .winner-banner::before,
+        .winner-banner::after {
+            content: "celebration";font-family:'Material Symbols Outlined';font-feature-settings:'liga';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 30px;
+        }
+
+        .winner-banner::before {
+            left: 16px;
+        }
+
+        .winner-banner::after {
+            right: 16px;
+        }
+
+        .winner-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #8c5400;
+            letter-spacing: 0.5px;
+        }
+
+        .winner-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+            margin-top: 2px;
+        }
+
+        .voucher {
+            display: flex;
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5e7eb;
+            position: relative;
+        }
+
+        .voucher-left {
+            flex-shrink: 0;
+            width: 110px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 10px;
+            position: relative;
+        }
+
+        .voucher-left::after {
+            content: "";
+            position: absolute;
+            right: -8px;
+            top: 0;
+            bottom: 0;
+            width: 16px;
+            background:
+                radial-gradient(circle at 8px 10px, transparent 6px, #ffffff 6px) top,
+                radial-gradient(circle at 8px calc(100% - 10px), transparent 6px, #ffffff 6px) bottom;
+            background-size: 100% 50%;
+            background-repeat: no-repeat;
+        }
+
+        .voucher-amount {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .voucher-brand {
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0.9;
+            text-align: center;
+        }
+
+        .voucher-right {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .voucher-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .voucher-meta {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .voucher-status {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            width: fit-content;
+            margin-top: 4px;
+        }
+
+        .voucher-status-active {
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+        }
+
+        .voucher-status-used {
+            background: #eef2f7;
+            color: #6b7280;
+        }
+
+        .ribbon-card {
+            position: relative;
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5e7eb;
+        }
+
+        .ribbon-card-media {
+            height: 140px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 48px;
+        }
+
+        .ribbon {
+            position: absolute;
+            top: 14px;
+            right: -34px;
+            background: linear-gradient(135deg, #f0ad00, #c88a00);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 5px 42px;
+            transform: rotate(35deg);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+        }
+
+        .ribbon-card-body {
+            padding: 16px;
+        }
+
+        .ribbon-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+
+        .ribbon-card-text {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        .confetti-wrap {
+            position: relative;
+            height: 160px;
+            background: linear-gradient(135deg, #1f2937, #111827);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .confetti-wrap .message {
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 8px;
+            height: 14px;
+            opacity: 0;
+            animation: confettiFall 2.5s linear infinite;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                opacity: 1;
+                transform: translateY(-100px) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(200px) rotate(720deg);
+            }
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=celebration,check,emoji_events&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Spin Wheel</span>
+        <div class="wheel-wrap">
+            <div class="wheel-pointer"></div>
+            <div class="wheel" id="wheel">
+                <div class="wheel-segment" style="background:#4cc9f0; transform: rotate(0deg) skewX(-30deg);"><span>₹50</span></div>
+                <div class="wheel-segment" style="background:#4361ee; transform: rotate(45deg) skewX(-30deg);"><span>₹100</span></div>
+                <div class="wheel-segment" style="background:#4bb543; transform: rotate(90deg) skewX(-30deg);"><span>₹200</span></div>
+                <div class="wheel-segment" style="background:#f0ad00; transform: rotate(135deg) skewX(-30deg);"><span>Try Again</span></div>
+                <div class="wheel-segment" style="background:#ff6b6b; transform: rotate(180deg) skewX(-30deg);"><span>₹50</span></div>
+                <div class="wheel-segment" style="background:#764ba2; transform: rotate(225deg) skewX(-30deg);"><span>₹500</span></div>
+                <div class="wheel-segment" style="background:#4cc9f0; transform: rotate(270deg) skewX(-30deg);"><span>₹100</span></div>
+                <div class="wheel-segment" style="background:#4361ee; transform: rotate(315deg) skewX(-30deg);"><span>Try Again</span></div>
+            </div>
+            <button class="wheel-center" id="spinBtn">SPIN</button>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Quiz Card</span>
+        <div class="quiz-card">
+            <div class="quiz-meta">
+                <span>Question 2 of 5</span>
+                <span>40%</span>
+            </div>
+            <div class="quiz-progress">
+                <div class="quiz-progress-seg is-done"></div>
+                <div class="quiz-progress-seg is-current"></div>
+                <div class="quiz-progress-seg"></div>
+                <div class="quiz-progress-seg"></div>
+                <div class="quiz-progress-seg"></div>
+            </div>
+            <div class="quiz-question">Which brand is the top sponsor of the campaign?</div>
+            <div class="quiz-options">
+                <div class="quiz-option">
+                    <span class="quiz-option-marker"><span class="ms" aria-hidden="true">check</span></span>
+                    <span>Brand A</span>
+                </div>
+                <div class="quiz-option is-selected">
+                    <span class="quiz-option-marker"><span class="ms" aria-hidden="true">check</span></span>
+                    <span>Brand B</span>
+                </div>
+                <div class="quiz-option">
+                    <span class="quiz-option-marker"><span class="ms" aria-hidden="true">check</span></span>
+                    <span>Brand C</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Leaderboard</span>
+        <div class="leaderboard">
+            <div class="leaderboard-row">
+                <span class="leaderboard-rank gold">1</span>
+                <span class="leaderboard-avatar" style="background:linear-gradient(135deg,#ffd700,#f0ad00);">RK</span>
+                <div class="leaderboard-info">
+                    <div class="leaderboard-name">Reetik Kumar</div>
+                    <div class="leaderboard-sub">Mumbai</div>
+                </div>
+                <span class="leaderboard-score">9,450</span>
+            </div>
+            <div class="leaderboard-row">
+                <span class="leaderboard-rank silver">2</span>
+                <span class="leaderboard-avatar">AM</span>
+                <div class="leaderboard-info">
+                    <div class="leaderboard-name">Anita Mehta</div>
+                    <div class="leaderboard-sub">Delhi</div>
+                </div>
+                <span class="leaderboard-score">8,210</span>
+            </div>
+            <div class="leaderboard-row">
+                <span class="leaderboard-rank bronze">3</span>
+                <span class="leaderboard-avatar" style="background:linear-gradient(135deg,#d4a574,#a86b3c);">SP</span>
+                <div class="leaderboard-info">
+                    <div class="leaderboard-name">Sanjay Patel</div>
+                    <div class="leaderboard-sub">Ahmedabad</div>
+                </div>
+                <span class="leaderboard-score">7,890</span>
+            </div>
+            <div class="leaderboard-row is-you">
+                <span class="leaderboard-rank">4</span>
+                <span class="leaderboard-avatar" style="background:linear-gradient(135deg,#4bb543,#2e7d32);">You</span>
+                <div class="leaderboard-info">
+                    <div class="leaderboard-name">You</div>
+                    <div class="leaderboard-sub">Pune</div>
+                </div>
+                <span class="leaderboard-score">6,120</span>
+            </div>
+            <div class="leaderboard-row">
+                <span class="leaderboard-rank">5</span>
+                <span class="leaderboard-avatar">DK</span>
+                <div class="leaderboard-info">
+                    <div class="leaderboard-name">Deepak K.</div>
+                    <div class="leaderboard-sub">Chennai</div>
+                </div>
+                <span class="leaderboard-score">5,840</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Winner Banner</span>
+        <div class="winner-banner">
+            <div class="winner-title">CONGRATULATIONS</div>
+            <div class="winner-name">You won ₹500 voucher!</div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Voucher Ticket</span>
+        <div class="voucher">
+            <div class="voucher-left">
+                <div class="voucher-amount">₹150</div>
+                <div class="voucher-brand">BookMyShow</div>
+            </div>
+            <div class="voucher-right">
+                <div class="voucher-title">Movie Voucher</div>
+                <div class="voucher-meta">Valid till 15 Nov 2026</div>
+                <span class="voucher-status voucher-status-active">Active</span>
+            </div>
+        </div>
+        <div class="voucher">
+            <div class="voucher-left" style="background:linear-gradient(135deg,#94a3b8,#64748b);">
+                <div class="voucher-amount">₹100</div>
+                <div class="voucher-brand">Amazon Pay</div>
+            </div>
+            <div class="voucher-right">
+                <div class="voucher-title">Pay Voucher</div>
+                <div class="voucher-meta">Used on 10 Oct 2026</div>
+                <span class="voucher-status voucher-status-used">Used</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Ribbon Card</span>
+        <div class="ribbon-card">
+            <div class="ribbon">Grand Prize</div>
+            <div class="ribbon-card-media"><span class="ms" aria-hidden="true">emoji_events</span></div>
+            <div class="ribbon-card-body">
+                <div class="ribbon-card-title">Taj Dining Voucher</div>
+                <div class="ribbon-card-text">Worth ₹5,000. Participate to enter the draw.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Confetti</span>
+        <div class="confetti-wrap" id="confettiWrap">
+            <div class="message"><span class="ms" aria-hidden="true">celebration</span> You Won! <span class="ms" aria-hidden="true">celebration</span></div>
+        </div>
+    </div>
+
+    <script>
+        const wheel = document.getElementById("wheel");
+        const spinBtn = document.getElementById("spinBtn");
+        const segments = 8;
+        let spinning = false;
+
+        spinBtn.addEventListener("click", function () {
+            if (spinning) return;
+            spinning = true;
+            spinBtn.disabled = true;
+            spinBtn.textContent = "…";
+
+            const segmentAngle = 360 / segments;
+            const randomSegment = Math.floor(Math.random() * segments);
+            const targetAngle = 360 * 5 + (360 - randomSegment * segmentAngle - segmentAngle / 2);
+            const currentAngle = parseFloat(wheel.dataset.angle || "0");
+
+            wheel.style.transform = "rotate(" + (currentAngle + targetAngle) + "deg)";
+            wheel.dataset.angle = currentAngle + targetAngle;
+
+            setTimeout(function () {
+                spinning = false;
+                spinBtn.disabled = false;
+                spinBtn.textContent = "SPIN";
+            }, 5200);
+        });
+
+        document.querySelectorAll(".quiz-option").forEach(function (option) {
+            option.addEventListener("click", function () {
+                document.querySelectorAll(".quiz-option").forEach(function (o) {
+                    o.classList.remove("is-selected");
+                });
+                option.classList.add("is-selected");
+            });
+        });
+
+        const confettiColors = ["#f0ad00", "#4cc9f0", "#4bb543", "#ff6b6b", "#764ba2", "#ffffff"];
+        const confettiWrap = document.getElementById("confettiWrap");
+
+        for (let i = 0; i < 30; i++) {
+            const piece = document.createElement("div");
+            piece.className = "confetti-piece";
+            piece.style.left = Math.random() * 100 + "%";
+            piece.style.background = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+            piece.style.animationDelay = Math.random() * 2.5 + "s";
+            piece.style.animationDuration = 2 + Math.random() * 1.5 + "s";
+            confettiWrap.appendChild(piece);
+        }
+    </script>
+</body>
+</html>

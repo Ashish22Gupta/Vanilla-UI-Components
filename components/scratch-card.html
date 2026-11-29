@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scratch &amp; Win | Your App</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #e5e5e5;
+        }
+
+        .scratch-card-container {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            aspect-ratio: 16 / 10;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        .reward-display {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .reward-amount {
+            font-size: 46px;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .reward-brand {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .reward-validity {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .scratch-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        .scratch-canvas:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body>
+    <div class="scratch-card-container">
+        <div class="reward-display">
+            <div class="reward-amount">₹100</div>
+            <div class="reward-brand">Amazon Pay Voucher</div>
+            <div class="reward-validity">Valid till: 28 October 2027</div>
+        </div>
+        <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const canvas = document.getElementById("scratchCanvas");
+            if (!canvas) return;
+
+            const ctx = canvas.getContext("2d");
+            const container = canvas.parentElement;
+
+            let isDrawing = false;
+            let isRevealed = false;
+            let lastPos = null;
+
+            function initCanvas() {
+                const rect = container.getBoundingClientRect();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+
+                const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                gradient.addColorStop(0, "#D4A041");
+                gradient.addColorStop(0.5, "#FBE67B");
+                gradient.addColorStop(1, "#D4A041");
+
+                ctx.globalCompositeOperation = "source-over";
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+                ctx.font = "bold 22px sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("SCRATCH HERE", canvas.width / 2, canvas.height / 2);
+            }
+
+            function getPosition(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+
+            function scratch(e) {
+                if (!isDrawing || isRevealed) return;
+                e.preventDefault();
+
+                const pos = getPosition(e);
+
+                ctx.globalCompositeOperation = "destination-out";
+                ctx.lineWidth = 40;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+
+                ctx.beginPath();
+                if (lastPos) {
+                    ctx.moveTo(lastPos.x, lastPos.y);
+                    ctx.lineTo(pos.x, pos.y);
+                    ctx.stroke();
+                }
+
+                ctx.arc(pos.x, pos.y, 20, 0, Math.PI * 2);
+                ctx.fill();
+
+                lastPos = pos;
+                checkScratchedPercentage();
+            }
+
+            function checkScratchedPercentage() {
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const pixels = imageData.data;
+                let clearPixels = 0;
+                let totalPixels = 0;
+
+                for (let i = 3; i < pixels.length; i += 40) {
+                    totalPixels++;
+                    if (pixels[i] === 0) {
+                        clearPixels++;
+                    }
+                }
+
+                const percentage = (clearPixels / totalPixels) * 100;
+
+                if (percentage >= 60 && !isRevealed) {
+                    revealCard();
+                }
+            }
+
+            function revealCard() {
+                isRevealed = true;
+                canvas.style.transition = "opacity 0.5s ease";
+                canvas.style.opacity = "0";
+            }
+
+            canvas.addEventListener("mousedown", function (e) {
+                isDrawing = true;
+                lastPos = getPosition(e);
+            });
+
+            canvas.addEventListener("mousemove", scratch);
+
+            window.addEventListener("mouseup", function () {
+                isDrawing = false;
+                lastPos = null;
+            });
+
+            canvas.addEventListener("touchstart", function (e) {
+                isDrawing = true;
+                lastPos = getPosition(e);
+            }, { passive: false });
+
+            canvas.addEventListener("touchmove", scratch, { passive: false });
+
+            window.addEventListener("touchend", function () {
+                isDrawing = false;
+                lastPos = null;
+            });
+
+            initCanvas();
+            window.addEventListener("resize", initCanvas);
+        });
+    </script>
+</body>
+</html>

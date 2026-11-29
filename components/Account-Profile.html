@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account &amp; Profile | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .profile-header {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .profile-cover {
+            height: 120px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee, #764ba2);
+            position: relative;
+        }
+
+        .profile-cover::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.15) 0%, transparent 40%);
+        }
+
+        .profile-body {
+            padding: 0 20px 20px;
+            position: relative;
+        }
+
+        .profile-avatar-wrap {
+            position: relative;
+            display: inline-block;
+            margin-top: -40px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f0ad00, #d32f2f);
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid #ffffff;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+        }
+
+        .profile-edit-avatar {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease;
+        }
+
+        .profile-edit-avatar:hover {
+            background: #2940a0;
+        }
+
+        .profile-info {
+            margin-top: 12px;
+        }
+
+        .profile-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 2px;
+        }
+
+        .profile-handle {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 20px;
+            padding: 14px 0;
+            border-top: 1px solid #f1f3f7;
+            border-bottom: 1px solid #f1f3f7;
+            margin-bottom: 16px;
+        }
+
+        .profile-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-stat-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #212529;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .profile-stat-label {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 1px;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .profile-action-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .profile-action-primary {
+            border: none;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+        }
+
+        .profile-action-primary:hover {
+            filter: brightness(1.05);
+        }
+
+        .profile-action-ghost {
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            color: #374151;
+        }
+
+        .profile-action-ghost:hover {
+            border-color: #4361ee;
+            color: #4361ee;
+        }
+
+        .settings-list {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .settings-group-title {
+            padding: 10px 16px;
+            background: #fafbfc;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .settings-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f3f7;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .settings-row:last-child {
+            border-bottom: none;
+        }
+
+        .settings-row:hover {
+            background: #fafbfc;
+        }
+
+        .settings-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .settings-icon-blue {
+            background: rgba(67, 97, 238, 0.12);
+            color: #4361ee;
+        }
+
+        .settings-icon-green {
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+        }
+
+        .settings-icon-orange {
+            background: rgba(240, 173, 0, 0.15);
+            color: #8a6100;
+        }
+
+        .settings-icon-red {
+            background: rgba(211, 47, 47, 0.12);
+            color: #d32f2f;
+        }
+
+        .settings-icon-purple {
+            background: rgba(118, 75, 162, 0.15);
+            color: #764ba2;
+        }
+
+        .settings-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .settings-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .settings-value {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .settings-arrow {
+            font-size: 14px;
+            color: #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        .settings-toggle {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .settings-toggle input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .settings-toggle-track {
+            width: 40px;
+            height: 22px;
+            border-radius: 999px;
+            background: #cbd5e1;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.25s ease;
+        }
+
+        .settings-toggle-track::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            transition: transform 0.25s ease;
+        }
+
+        .settings-toggle input:checked + .settings-toggle-track {
+            background: #4361ee;
+        }
+
+        .settings-toggle input:checked + .settings-toggle-track::after {
+            transform: translateX(18px);
+        }
+
+        .notification-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .notification-trigger {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #374151;
+            font-size: 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.15s ease;
+        }
+
+        .notification-trigger:hover {
+            border-color: #4361ee;
+            color: #4361ee;
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #d32f2f;
+            border: 2px solid #ffffff;
+        }
+
+        .notification-panel {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 320px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+            display: none;
+            z-index: 50;
+            overflow: hidden;
+        }
+
+        .notification-wrap.is-open .notification-panel {
+            display: block;
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .notification-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .notification-mark-all {
+            border: none;
+            background: transparent;
+            color: #4361ee;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .notification-mark-all:hover {
+            text-decoration: underline;
+        }
+
+        .notification-list {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f3f7;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+            position: relative;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item:hover {
+            background: #fafbfc;
+        }
+
+        .notification-item.is-unread {
+            background: rgba(67, 97, 238, 0.04);
+        }
+
+        .notification-item.is-unread::before {
+            content: "";
+            position: absolute;
+            left: 6px;
+            top: 20px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4361ee;
+        }
+
+        .notification-item-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .notification-item-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-item-text {
+            font-size: 13px;
+            color: #212529;
+            line-height: 1.4;
+        }
+
+        .notification-item-text strong {
+            font-weight: 700;
+        }
+
+        .notification-item-time {
+            font-size: 11px;
+            color: #9ca3af;
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .notification-footer {
+            padding: 10px;
+            text-align: center;
+            border-top: 1px solid #f1f3f7;
+        }
+
+        .notification-see-all {
+            border: none;
+            background: transparent;
+            color: #4361ee;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            padding: 6px;
+            border-radius: 6px;
+        }
+
+        .notification-see-all:hover {
+            background: #f1f5f9;
+        }
+
+        .danger-dialog-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .danger-dialog-overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .danger-dialog {
+            background: #ffffff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 360px;
+            padding: 26px 22px 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transform: scale(0.94) translateY(10px);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .danger-dialog-overlay.is-open .danger-dialog {
+            transform: scale(1) translateY(0);
+        }
+
+        .danger-dialog-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: rgba(211, 47, 47, 0.12);
+            color: #d32f2f;
+            font-size: 28px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .danger-dialog-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+
+        .danger-dialog-text {
+            font-size: 13px;
+            line-height: 1.55;
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+
+        .danger-dialog-text strong {
+            color: #212529;
+            font-weight: 700;
+        }
+
+        .danger-dialog-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .danger-dialog-btn {
+            flex: 1;
+            height: 42px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: filter 0.15s ease;
+        }
+
+        .danger-dialog-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        .danger-dialog-btn-ghost {
+            background: #f1f3f7;
+            color: #212529;
+        }
+
+        .danger-dialog-btn-danger {
+            background: linear-gradient(135deg, #ff6b6b, #d32f2f);
+            color: #ffffff;
+        }
+
+        .demo-trigger {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #d32f2f;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            width: fit-content;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=account_balance,card_giftcard,check,door_front,edit,emoji_events,help,lock,mail,notifications,person,timer&display=block">
+<style>
+
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Profile Header</span>
+        <div class="profile-header">
+            <div class="profile-cover"></div>
+            <div class="profile-body">
+                <div class="profile-avatar-wrap">
+                    <div class="profile-avatar">RK</div>
+                    <button class="profile-edit-avatar" title="Change avatar"><span class="ms" aria-hidden="true">edit</span></button>
+                </div>
+                <div class="profile-info">
+                    <div class="profile-name">Reetik Kumar</div>
+                    <div class="profile-handle">@reetik · Pune, Maharashtra</div>
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <span class="profile-stat-value">28</span>
+                            <span class="profile-stat-label">Enrolled</span>
+                        </div>
+                        <div class="profile-stat">
+                            <span class="profile-stat-value">₹5,000</span>
+                            <span class="profile-stat-label">Winnings</span>
+                        </div>
+                        <div class="profile-stat">
+                            <span class="profile-stat-value">7</span>
+                            <span class="profile-stat-label">Vouchers</span>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="profile-action-btn profile-action-primary">Edit Profile</button>
+                        <button class="profile-action-btn profile-action-ghost">Share</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Settings Rows</span>
+        <div class="settings-list">
+            <div class="settings-group-title">Account</div>
+            <div class="settings-row">
+                <div class="settings-icon settings-icon-blue"><span class="ms" aria-hidden="true">person</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Personal Information</div>
+                    <div class="settings-value">Name, email, and mobile number</div>
+                </div>
+                <span class="settings-arrow">›</span>
+            </div>
+            <div class="settings-row">
+                <div class="settings-icon settings-icon-green"><span class="ms" aria-hidden="true">lock</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Security</div>
+                    <div class="settings-value">Password and authentication</div>
+                </div>
+                <span class="settings-arrow">›</span>
+            </div>
+            <div class="settings-row">
+                <div class="settings-icon settings-icon-orange"><span class="ms" aria-hidden="true">account_balance</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Payment Methods</div>
+                    <div class="settings-value">UPI ID and bank account</div>
+                </div>
+                <span class="settings-arrow">›</span>
+            </div>
+
+            <div class="settings-group-title">Preferences</div>
+            <div class="settings-row">
+                <div class="settings-icon settings-icon-purple"><span class="ms" aria-hidden="true">notifications</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Push Notifications</div>
+                    <div class="settings-value">Get alerts for rewards and updates</div>
+                </div>
+                <label class="settings-toggle">
+                    <input type="checkbox" checked>
+                    <span class="settings-toggle-track"></span>
+                </label>
+            </div>
+            <div class="settings-row">
+                <div class="settings-icon settings-icon-blue"><span class="ms" aria-hidden="true">mail</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Email Notifications</div>
+                    <div class="settings-value">Weekly summary and offers</div>
+                </div>
+                <label class="settings-toggle">
+                    <input type="checkbox">
+                    <span class="settings-toggle-track"></span>
+                </label>
+            </div>
+
+            <div class="settings-group-title">Support</div>
+            <div class="settings-row">
+                <div class="settings-icon settings-icon-green"><span class="ms" aria-hidden="true">help</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Help Center</div>
+                    <div class="settings-value">FAQs and troubleshooting</div>
+                </div>
+                <span class="settings-arrow">›</span>
+            </div>
+            <div class="settings-row">
+                <div class="settings-icon settings-icon-red"><span class="ms" aria-hidden="true">door_front</span></div>
+                <div class="settings-content">
+                    <div class="settings-label" style="color:#d32f2f;">Sign Out</div>
+                    <div class="settings-value">Log out of this device</div>
+                </div>
+                <span class="settings-arrow">›</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Notification Dropdown</span>
+        <div class="notification-wrap" id="notificationWrap">
+            <button class="notification-trigger" id="notificationTrigger" aria-label="Notifications">
+                <span class="ms" aria-hidden="true">notifications</span>
+                <span class="notification-dot"></span>
+            </button>
+            <div class="notification-panel">
+                <div class="notification-header">
+                    <span class="notification-title">Notifications</span>
+                    <button class="notification-mark-all" id="markAllRead">Mark all read</button>
+                </div>
+                <div class="notification-list" id="notificationList">
+                    <div class="notification-item is-unread">
+                        <div class="notification-item-icon settings-icon-green"><span class="ms" aria-hidden="true">check</span></div>
+                        <div class="notification-item-content">
+                            <div class="notification-item-text"><strong>Amazon Voucher</strong> of ₹100 has been credited to your wallet.</div>
+                            <div class="notification-item-time">2 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="notification-item is-unread">
+                        <div class="notification-item-icon settings-icon-orange"><span class="ms" aria-hidden="true">timer</span></div>
+                        <div class="notification-item-content">
+                            <div class="notification-item-text">Your <strong>bill verification</strong> is in progress. We'll notify you shortly.</div>
+                            <div class="notification-item-time">5 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-item-icon settings-icon-blue"><span class="ms" aria-hidden="true">card_giftcard</span></div>
+                        <div class="notification-item-content">
+                            <div class="notification-item-text">New <strong>weekly challenge</strong> is live. Earn up to 500 points.</div>
+                            <div class="notification-item-time">Yesterday</div>
+                        </div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-item-icon settings-icon-purple"><span class="ms" aria-hidden="true">emoji_events</span></div>
+                        <div class="notification-item-content">
+                            <div class="notification-item-text">You moved up to <strong>rank #4</strong> on the leaderboard.</div>
+                            <div class="notification-item-time">2 days ago</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="notification-footer">
+                    <button class="notification-see-all">See all notifications</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Danger Confirmation</span>
+        <button class="demo-trigger" id="dangerTrigger">Delete Account</button>
+    </div>
+
+    <div class="danger-dialog-overlay" id="dangerOverlay">
+        <div class="danger-dialog">
+            <div class="danger-dialog-icon">!</div>
+            <div class="danger-dialog-title">Delete Account?</div>
+            <div class="danger-dialog-text">
+                This will permanently delete your account, all earned rewards, and voucher history. <strong>This action cannot be undone.</strong>
+            </div>
+            <div class="danger-dialog-actions">
+                <button class="danger-dialog-btn danger-dialog-btn-ghost" id="dangerCancel">Cancel</button>
+                <button class="danger-dialog-btn danger-dialog-btn-danger" id="dangerConfirm">Delete Forever</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const notificationWrap = document.getElementById("notificationWrap");
+        const notificationTrigger = document.getElementById("notificationTrigger");
+
+        notificationTrigger.addEventListener("click", function (e) {
+            e.stopPropagation();
+            notificationWrap.classList.toggle("is-open");
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!notificationWrap.contains(e.target)) {
+                notificationWrap.classList.remove("is-open");
+            }
+        });
+
+        document.getElementById("markAllRead").addEventListener("click", function (e) {
+            e.stopPropagation();
+            document.querySelectorAll(".notification-item.is-unread").forEach(function (item) {
+                item.classList.remove("is-unread");
+            });
+            document.querySelector(".notification-dot").style.display = "none";
+        });
+
+        document.querySelectorAll(".notification-item").forEach(function (item) {
+            item.addEventListener("click", function () {
+                item.classList.remove("is-unread");
+                if (document.querySelectorAll(".notification-item.is-unread").length === 0) {
+                    document.querySelector(".notification-dot").style.display = "none";
+                }
+            });
+        });
+
+        const dangerOverlay = document.getElementById("dangerOverlay");
+        const dangerTrigger = document.getElementById("dangerTrigger");
+
+        dangerTrigger.addEventListener("click", function () {
+            dangerOverlay.classList.add("is-open");
+        });
+
+        document.getElementById("dangerCancel").addEventListener("click", function () {
+            dangerOverlay.classList.remove("is-open");
+        });
+
+        document.getElementById("dangerConfirm").addEventListener("click", function () {
+            dangerOverlay.classList.remove("is-open");
+            dangerTrigger.textContent = "Account deleted";
+            dangerTrigger.style.background = "#9ca3af";
+            dangerTrigger.style.cursor = "not-allowed";
+            dangerTrigger.disabled = true;
+        });
+
+        dangerOverlay.addEventListener("click", function (e) {
+            if (e.target === dangerOverlay) {
+                dangerOverlay.classList.remove("is-open");
+            }
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") {
+                dangerOverlay.classList.remove("is-open");
+                notificationWrap.classList.remove("is-open");
+            }
+        });
+    </script>
+</body>
+</html>

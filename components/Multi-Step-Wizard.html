@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Step Wizard | Component</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            font-family: sans-serif;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .wizard {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+
+        .wizard-progress {
+            padding: 24px 24px 20px;
+            background: #fafbfc;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .wizard-steps {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .wizard-steps::before {
+            content: "";
+            position: absolute;
+            top: 18px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: #e5e7eb;
+            z-index: 0;
+        }
+
+        .wizard-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .wizard-step-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            color: #9ca3af;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .wizard-step.is-active .wizard-step-circle {
+            background: #4361ee;
+            border-color: #4361ee;
+            color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.15);
+        }
+
+        .wizard-step.is-done .wizard-step-circle {
+            background: #4bb543;
+            border-color: #4bb543;
+            color: #ffffff;
+        }
+
+        .wizard-step-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #9ca3af;
+            text-align: center;
+            transition: color 0.2s ease;
+        }
+
+        .wizard-step.is-active .wizard-step-label {
+            color: #212529;
+        }
+
+        .wizard-step.is-done .wizard-step-label {
+            color: #2e7d32;
+        }
+
+        .wizard-body {
+            padding: 28px 24px;
+            min-height: 340px;
+        }
+
+        .wizard-panel {
+            display: none;
+            animation: fadeSlide 0.3s ease;
+        }
+
+        .wizard-panel.is-active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .wizard-panel-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+
+        .wizard-panel-subtitle {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        .w-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .w-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .w-label .req {
+            color: #d32f2f;
+        }
+
+        .w-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            background: #f7f9fb;
+            font-size: 14px;
+            color: #212529;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .w-input:focus {
+            border-color: #4361ee;
+            background: #ffffff;
+        }
+
+        .w-input.has-error {
+            border-color: #d32f2f;
+            background: #fef2f2;
+        }
+
+        .w-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .w-error {
+            display: none;
+            font-size: 11px;
+            color: #d32f2f;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .w-error.is-visible {
+            display: block;
+        }
+
+        .upload-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 28px 20px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            background: #f7f9fb;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .upload-area:hover {
+            border-color: #4361ee;
+            background: #ffffff;
+        }
+
+        .upload-area.has-file {
+            border-color: #4bb543;
+            border-style: solid;
+            background: #f0fdf4;
+        }
+
+        .upload-icon {
+            font-size: 28px;
+            color: #4361ee;
+        }
+
+        .upload-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .upload-hint {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .upload-file-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #2e7d32;
+            margin-top: 4px;
+        }
+
+        .review-block {
+            background: #f7f9fb;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .review-block-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .review-edit-btn {
+            font-size: 11px;
+            font-weight: 700;
+            color: #4361ee;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .review-edit-btn:hover {
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .review-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            padding: 4px 0;
+        }
+
+        .review-row-label {
+            color: #6b7280;
+        }
+
+        .review-row-value {
+            color: #212529;
+            font-weight: 700;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .wizard-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-top: 1px solid #e5e7eb;
+            background: #fafbfc;
+            gap: 10px;
+        }
+
+        .wizard-footer-info {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .w-btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .w-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        .w-btn:active {
+            transform: scale(0.97);
+        }
+
+        .w-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .w-btn-ghost {
+            background: transparent;
+            color: #6b7280;
+            border: 1px solid #e5e7eb;
+        }
+
+        .w-btn-ghost:hover {
+            background: #f1f3f7;
+        }
+
+        .w-btn-primary {
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+        }
+
+        .wizard-success {
+            display: none;
+            padding: 50px 30px;
+            text-align: center;
+        }
+
+        .wizard-success.is-visible {
+            display: block;
+            animation: fadeSlide 0.4s ease;
+        }
+
+        .success-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4bb543, #2e7d32);
+            color: #ffffff;
+            font-size: 34px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 26px rgba(75, 181, 67, 0.35);
+        }
+
+        .success-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+
+        .success-text {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            max-width: 340px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .success-btn {
+            padding: 11px 24px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .success-btn:hover {
+            filter: brightness(1.05);
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=check,description&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <span class="demo-title">Multi-Step Wizard</span>
+
+    <div class="wizard" id="wizard">
+        <div class="wizard-progress">
+            <div class="wizard-steps" id="wizardSteps">
+                <div class="wizard-step is-active" data-step="1">
+                    <div class="wizard-step-circle">1</div>
+                    <span class="wizard-step-label">Personal</span>
+                </div>
+                <div class="wizard-step" data-step="2">
+                    <div class="wizard-step-circle">2</div>
+                    <span class="wizard-step-label">Contact</span>
+                </div>
+                <div class="wizard-step" data-step="3">
+                    <div class="wizard-step-circle">3</div>
+                    <span class="wizard-step-label">Documents</span>
+                </div>
+                <div class="wizard-step" data-step="4">
+                    <div class="wizard-step-circle">4</div>
+                    <span class="wizard-step-label">Review</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="wizard-body" id="wizardBody">
+            <div class="wizard-panel is-active" data-panel="1">
+                <h2 class="wizard-panel-title">Tell us about yourself</h2>
+                <p class="wizard-panel-subtitle">This helps us personalize your rewards and verify your identity.</p>
+
+                <div class="w-field">
+                    <label class="w-label">Full Name <span class="req">*</span></label>
+                    <input type="text" class="w-input" id="firstName" placeholder="Enter your full name">
+                    <span class="w-error" id="firstNameError">Please enter your name.</span>
+                </div>
+
+                <div class="w-field">
+                    <label class="w-label">Date of Birth <span class="req">*</span></label>
+                    <input type="date" class="w-input" id="dobInput">
+                    <span class="w-error" id="dobError">Please enter your date of birth.</span>
+                </div>
+
+                <div class="w-field">
+                    <label class="w-label">Gender</label>
+                    <select class="w-input" id="genderInput">
+                        <option value="">Select gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="wizard-panel" data-panel="2">
+                <h2 class="wizard-panel-title">How can we reach you?</h2>
+                <p class="wizard-panel-subtitle">We'll send OTPs and reward updates to these contacts.</p>
+
+                <div class="w-field">
+                    <label class="w-label">Email Address <span class="req">*</span></label>
+                    <input type="email" class="w-input" id="emailInput" placeholder="you@example.com">
+                    <span class="w-error" id="emailError">Enter a valid email address.</span>
+                </div>
+
+                <div class="w-field">
+                    <label class="w-label">Mobile Number <span class="req">*</span></label>
+                    <input type="tel" class="w-input" id="mobileInput" placeholder="98765 43210" maxlength="10">
+                    <span class="w-error" id="mobileError">Enter a valid 10-digit mobile number.</span>
+                </div>
+
+                <div class="w-field">
+                    <label class="w-label">City <span class="req">*</span></label>
+                    <input type="text" class="w-input" id="cityInput" placeholder="Enter your city">
+                    <span class="w-error" id="cityError">Please enter your city.</span>
+                </div>
+            </div>
+
+            <div class="wizard-panel" data-panel="3">
+                <h2 class="wizard-panel-title">Upload documents</h2>
+                <p class="wizard-panel-subtitle">For KYC verification, please upload a clear photo of your ID.</p>
+
+                <div class="w-field">
+                    <label class="w-label">Aadhaar / PAN / Passport <span class="req">*</span></label>
+                    <label class="upload-area" id="uploadArea" for="fileInput">
+                        <span class="upload-icon"><span class="ms" aria-hidden="true">description</span></span>
+                        <span class="upload-title">Click to upload document</span>
+                        <span class="upload-hint">JPG, PNG or PDF · Max 5 MB</span>
+                        <span class="upload-file-name" id="uploadFileName"></span>
+                    </label>
+                    <input type="file" id="fileInput" accept="image/*,application/pdf" style="display:none;">
+                    <span class="w-error" id="fileError">Please upload a document to continue.</span>
+                </div>
+
+                <div class="w-field">
+                    <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:12px;color:#374151;line-height:1.5;">
+                        <input type="checkbox" id="kycConsent" style="width:16px;height:16px;margin-top:2px;accent-color:#4361ee;">
+                        <span>I confirm the uploaded document is mine and consent to KYC verification.</span>
+                    </label>
+                    <span class="w-error" id="consentError">You must accept KYC consent to continue.</span>
+                </div>
+            </div>
+
+            <div class="wizard-panel" data-panel="4">
+                <h2 class="wizard-panel-title">Review your details</h2>
+                <p class="wizard-panel-subtitle">Make sure everything looks correct before submitting.</p>
+
+                <div class="review-block">
+                    <div class="review-block-title">
+                        Personal Info
+                        <button class="review-edit-btn" data-edit-step="1">Edit</button>
+                    </div>
+                    <div class="review-row">
+                        <span class="review-row-label">Name</span>
+                        <span class="review-row-value" id="reviewName">—</span>
+                    </div>
+                    <div class="review-row">
+                        <span class="review-row-label">Date of Birth</span>
+                        <span class="review-row-value" id="reviewDob">—</span>
+                    </div>
+                    <div class="review-row">
+                        <span class="review-row-label">Gender</span>
+                        <span class="review-row-value" id="reviewGender">—</span>
+                    </div>
+                </div>
+
+                <div class="review-block">
+                    <div class="review-block-title">
+                        Contact
+                        <button class="review-edit-btn" data-edit-step="2">Edit</button>
+                    </div>
+                    <div class="review-row">
+                        <span class="review-row-label">Email</span>
+                        <span class="review-row-value" id="reviewEmail">—</span>
+                    </div>
+                    <div class="review-row">
+                        <span class="review-row-label">Mobile</span>
+                        <span class="review-row-value" id="reviewMobile">—</span>
+                    </div>
+                    <div class="review-row">
+                        <span class="review-row-label">City</span>
+                        <span class="review-row-value" id="reviewCity">—</span>
+                    </div>
+                </div>
+
+                <div class="review-block">
+                    <div class="review-block-title">
+                        Document
+                        <button class="review-edit-btn" data-edit-step="3">Edit</button>
+                    </div>
+                    <div class="review-row">
+                        <span class="review-row-label">File</span>
+                        <span class="review-row-value" id="reviewFile">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wizard-success" id="wizardSuccess">
+                <div class="success-icon"><span class="ms" aria-hidden="true">check</span></div>
+                <div class="success-title">All done!</div>
+                <div class="success-text">
+                    Your profile has been submitted for verification. You'll receive a confirmation on your registered mobile number shortly.
+                </div>
+                <button class="success-btn" id="restartBtn">Start Over</button>
+            </div>
+        </div>
+
+        <div class="wizard-footer" id="wizardFooter">
+            <span class="wizard-footer-info" id="stepInfo">Step 1 of 4</span>
+            <div style="display:flex;gap:8px;">
+                <button class="w-btn w-btn-ghost" id="prevBtn" disabled>Back</button>
+                <button class="w-btn w-btn-primary" id="nextBtn">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+        let uploadedFileName = "";
+
+        const wizardSteps = document.querySelectorAll(".wizard-step");
+        const wizardPanels = document.querySelectorAll(".wizard-panel");
+        const stepInfo = document.getElementById("stepInfo");
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const wizardFooter = document.getElementById("wizardFooter");
+        const wizardSuccess = document.getElementById("wizardSuccess");
+
+        const inputs = {
+            name: document.getElementById("firstName"),
+            dob: document.getElementById("dobInput"),
+            gender: document.getElementById("genderInput"),
+            email: document.getElementById("emailInput"),
+            mobile: document.getElementById("mobileInput"),
+            city: document.getElementById("cityInput"),
+            file: document.getElementById("fileInput"),
+            consent: document.getElementById("kycConsent")
+        };
+
+        function validateStep(step) {
+            let valid = true;
+
+            if (step === 1) {
+                const nameOk = inputs.name.value.trim().length >= 3;
+                toggleError("firstName", "firstNameError", !nameOk);
+                inputs.name.classList.toggle("has-error", !nameOk);
+                if (!nameOk) valid = false;
+
+                const dobOk = inputs.dob.value !== "";
+                toggleError("dobInput", "dobError", !dobOk);
+                inputs.dob.classList.toggle("has-error", !dobOk);
+                if (!dobOk) valid = false;
+            }
+
+            if (step === 2) {
+                const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputs.email.value.trim());
+                toggleError("emailInput", "emailError", !emailOk);
+                inputs.email.classList.toggle("has-error", !emailOk);
+                if (!emailOk) valid = false;
+
+                const mobileOk = inputs.mobile.value.replace(/\D/g, "").length === 10;
+                toggleError("mobileInput", "mobileError", !mobileOk);
+                inputs.mobile.classList.toggle("has-error", !mobileOk);
+                if (!mobileOk) valid = false;
+
+                const cityOk = inputs.city.value.trim() !== "";
+                toggleError("cityInput", "cityError", !cityOk);
+                inputs.city.classList.toggle("has-error", !cityOk);
+                if (!cityOk) valid = false;
+            }
+
+            if (step === 3) {
+                const fileOk = uploadedFileName !== "";
+                toggleError("fileInput", "fileError", !fileOk);
+                if (!fileOk) valid = false;
+
+                const consentOk = inputs.consent.checked;
+                toggleError("kycConsent", "consentError", !consentOk);
+                if (!consentOk) valid = false;
+            }
+
+            return valid;
+        }
+
+        function toggleError(inputId, errorId, show) {
+            const error = document.getElementById(errorId);
+            if (show) {
+                error.classList.add("is-visible");
+            } else {
+                error.classList.remove("is-visible");
+            }
+        }
+
+        function updateStepUI() {
+            wizardSteps.forEach(function (s) {
+                const n = Number(s.dataset.step);
+                s.classList.remove("is-active", "is-done");
+                if (n < currentStep) s.classList.add("is-done");
+                if (n === currentStep) s.classList.add("is-active");
+            });
+
+            wizardPanels.forEach(function (p) {
+                p.classList.toggle("is-active", Number(p.dataset.panel) === currentStep);
+            });
+
+            stepInfo.textContent = "Step " + currentStep + " of " + totalSteps;
+            prevBtn.disabled = currentStep === 1;
+            nextBtn.textContent = currentStep === totalSteps ? "Submit" : "Next";
+
+            if (currentStep === 4) {
+                fillReview();
+            }
+        }
+
+        function fillReview() {
+            document.getElementById("reviewName").textContent = inputs.name.value || "—";
+            document.getElementById("reviewDob").textContent = inputs.dob.value || "—";
+            document.getElementById("reviewGender").textContent = inputs.gender.value
+                ? inputs.gender.options[inputs.gender.selectedIndex].text
+                : "—";
+            document.getElementById("reviewEmail").textContent = inputs.email.value || "—";
+            document.getElementById("reviewMobile").textContent = inputs.mobile.value || "—";
+            document.getElementById("reviewCity").textContent = inputs.city.value || "—";
+            document.getElementById("reviewFile").textContent = uploadedFileName || "—";
+        }
+
+        prevBtn.addEventListener("click", function () {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepUI();
+            }
+        });
+
+        nextBtn.addEventListener("click", function () {
+            if (!validateStep(currentStep)) return;
+
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateStepUI();
+            } else {
+                finishWizard();
+            }
+        });
+
+        function finishWizard() {
+            wizardPanels.forEach(function (p) {
+                p.classList.remove("is-active");
+            });
+            wizardFooter.style.display = "none";
+            wizardSuccess.classList.add("is-visible");
+        }
+
+        document.querySelectorAll(".review-edit-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                currentStep = Number(btn.dataset.editStep);
+                updateStepUI();
+            });
+        });
+
+        document.getElementById("restartBtn").addEventListener("click", function () {
+            currentStep = 1;
+            uploadedFileName = "";
+            document.getElementById("uploadFileName").textContent = "";
+            document.getElementById("uploadArea").classList.remove("has-file");
+            document.getElementById("fileInput").value = "";
+            document.getElementById("firstName").value = "";
+            document.getElementById("dobInput").value = "";
+            document.getElementById("genderInput").value = "";
+            document.getElementById("emailInput").value = "";
+            document.getElementById("mobileInput").value = "";
+            document.getElementById("cityInput").value = "";
+            document.getElementById("kycConsent").checked = false;
+            wizardSuccess.classList.remove("is-visible");
+            wizardFooter.style.display = "flex";
+            updateStepUI();
+        });
+
+        document.getElementById("uploadArea").addEventListener("click", function () {
+            document.getElementById("fileInput").click();
+        });
+
+        document.getElementById("fileInput").addEventListener("change", function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert("File must be under 5 MB");
+                this.value = "";
+                return;
+            }
+
+            uploadedFileName = file.name;
+            document.getElementById("uploadFileName").innerHTML = "<span class=ms>check</span> " + String(file.name).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; });
+            document.getElementById("uploadArea").classList.add("has-file");
+            toggleError("fileInput", "fileError", false);
+        });
+
+        ["firstName", "dobInput", "emailInput", "mobileInput", "cityInput"].forEach(function (id) {
+            const el = document.getElementById(id);
+            el.addEventListener("input", function () {
+                el.classList.remove("has-error");
+                const errorEl = document.getElementById(id + "Error");
+                if (errorEl) errorEl.classList.remove("is-visible");
+            });
+        });
+
+        document.getElementById("kycConsent").addEventListener("change", function () {
+            document.getElementById("consentError").classList.remove("is-visible");
+        });
+
+        updateStepUI();
+    </script>
+</body>
+</html>

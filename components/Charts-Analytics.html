@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charts &amp; Analytics | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 520px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .chart-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            padding: 20px;
+        }
+
+        .chart-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 4px;
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .chart-subtitle {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            margin-bottom: 16px;
+        }
+
+        .chart-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .chart-legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .combo-chart {
+            position: relative;
+            height: 200px;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .combo-bar-group {
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 100%;
+            position: relative;
+        }
+
+        .combo-bar {
+            flex: 1;
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s ease, opacity 0.2s ease;
+            cursor: pointer;
+        }
+
+        .combo-bar:hover {
+            opacity: 0.8;
+        }
+
+        .combo-bar-1 {
+            background: linear-gradient(180deg, #4cc9f0, #4361ee);
+        }
+
+        .combo-bar-2 {
+            background: linear-gradient(180deg, #4bb543, #2e7d32);
+        }
+
+        .combo-bar-x {
+            position: absolute;
+            bottom: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            font-weight: 600;
+            color: #6b7280;
+            white-space: nowrap;
+        }
+
+        .grouped-bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            height: 200px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #e5e7eb;
+            position: relative;
+        }
+
+        .grouped-bar-col {
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 100%;
+            justify-content: center;
+            position: relative;
+        }
+
+        .grouped-bar {
+            width: 14px;
+            border-radius: 3px 3px 0 0;
+            transition: height 0.5s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .grouped-bar:hover::after {
+            content: attr(data-value);
+            position: absolute;
+            bottom: calc(100% + 4px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #212529;
+            color: #ffffff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+            z-index: 5;
+        }
+
+        .grouped-bar-x {
+            position: absolute;
+            bottom: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            font-weight: 600;
+            color: #6b7280;
+            white-space: nowrap;
+        }
+
+        .radial-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        .radial-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .radial {
+            position: relative;
+            width: 110px;
+            height: 110px;
+        }
+
+        .radial svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .radial circle {
+            fill: none;
+            stroke-width: 10;
+        }
+
+        .radial .radial-bg {
+            stroke: #f1f3f7;
+        }
+
+        .radial .radial-meter {
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease;
+        }
+
+        .radial-value {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .radial-number {
+            font-size: 20px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1;
+        }
+
+        .radial-label {
+            font-size: 10px;
+            color: #6b7280;
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .radial-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .radial-change {
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .radial-change.up {
+            color: #2e7d32;
+        }
+
+        .radial-change.down {
+            color: #d32f2f;
+        }
+
+        .horizontal-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hbar-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hbar-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .hbar-label {
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .hbar-value {
+            color: #212529;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hbar-track {
+            height: 10px;
+            border-radius: 5px;
+            background: #f1f3f7;
+            overflow: hidden;
+        }
+
+        .hbar-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.8s ease;
+        }
+
+        .funnel {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .funnel-step {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: filter 0.2s ease;
+        }
+
+        .funnel-step:hover {
+            filter: brightness(1.08);
+        }
+
+        .funnel-step-1 {
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            margin-right: 0%;
+        }
+
+        .funnel-step-2 {
+            background: linear-gradient(90deg, #4361ee, #3a0ca3);
+            margin-right: 15%;
+        }
+
+        .funnel-step-3 {
+            background: linear-gradient(90deg, #764ba2, #5a3d7a);
+            margin-right: 30%;
+        }
+
+        .funnel-step-4 {
+            background: linear-gradient(90deg, #f0ad00, #c88a00);
+            margin-right: 45%;
+        }
+
+        .funnel-value {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+        }
+
+        .funnel-meta {
+            font-size: 11px;
+            font-weight: 500;
+            opacity: 0.85;
+            margin-top: 1px;
+        }
+
+        .area-chart {
+            width: 100%;
+            height: 180px;
+            position: relative;
+        }
+
+        .area-chart svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .area-chart .area-fill {
+            fill: url(#areaGradient);
+            opacity: 0;
+            animation: fadeArea 1s ease 0.3s forwards;
+        }
+
+        @keyframes fadeArea {
+            to {
+                opacity: 0.5;
+            }
+        }
+
+        .area-chart .area-line {
+            fill: none;
+            stroke: #4361ee;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 1200;
+            stroke-dashoffset: 1200;
+            animation: drawLine 1.6s ease forwards;
+        }
+
+        @keyframes drawLine {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .area-chart .grid-line {
+            stroke: #f1f3f7;
+            stroke-width: 1;
+            stroke-dasharray: 4 4;
+        }
+
+        .area-chart .area-point {
+            fill: #ffffff;
+            stroke: #4361ee;
+            stroke-width: 2.5;
+            cursor: pointer;
+            transition: r 0.15s ease;
+        }
+
+        .area-chart .area-point:hover {
+            r: 6;
+        }
+
+        .area-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 10px;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+
+        .tooltip-custom {
+            position: absolute;
+            background: #212529;
+            color: #ffffff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            z-index: 10;
+            white-space: nowrap;
+            transform: translate(-50%, -100%);
+        }
+
+        .chart-toolbar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .chart-filter-btn {
+            padding: 5px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #6b7280;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chart-filter-btn:hover {
+            border-color: #4361ee;
+            color: #4361ee;
+        }
+
+        .chart-filter-btn.is-active {
+            background: #4361ee;
+            border-color: #4361ee;
+            color: #ffffff;
+        }
+
+        .chart-y-axis {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 24px;
+            width: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 9px;
+            color: #9ca3af;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        .chart-with-y {
+            padding-left: 34px;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Combo Chart (Bars + Line)</span>
+        <div class="chart-card">
+            <div class="chart-head">
+                <div>
+                    <div class="chart-title">Revenue vs. Scans</div>
+                    <div class="chart-subtitle">Last 7 days</div>
+                </div>
+            </div>
+            <div class="chart-legend">
+                <div class="chart-legend-item">
+                    <span class="chart-legend-dot" style="background:#4361ee;"></span>
+                    Revenue
+                </div>
+                <div class="chart-legend-item">
+                    <span class="chart-legend-dot" style="background:#2e7d32;"></span>
+                    Scans
+                </div>
+            </div>
+            <div class="chart-with-y" style="position:relative;">
+                <div class="chart-y-axis">
+                    <span>100k</span>
+                    <span>75k</span>
+                    <span>50k</span>
+                    <span>25k</span>
+                    <span>0</span>
+                </div>
+                <div class="combo-chart" id="comboChart">
+                    <div class="combo-bar-group">
+                        <div class="combo-bar combo-bar-1" style="height: 0%;" data-target="45"></div>
+                        <div class="combo-bar combo-bar-2" style="height: 0%;" data-target="60"></div>
+                        <div class="combo-bar-x">Mon</div>
+                    </div>
+                    <div class="combo-bar-group">
+                        <div class="combo-bar combo-bar-1" style="height: 0%;" data-target="65"></div>
+                        <div class="combo-bar combo-bar-2" style="height: 0%;" data-target="50"></div>
+                        <div class="combo-bar-x">Tue</div>
+                    </div>
+                    <div class="combo-bar-group">
+                        <div class="combo-bar combo-bar-1" style="height: 0%;" data-target="55"></div>
+                        <div class="combo-bar combo-bar-2" style="height: 0%;" data-target="75"></div>
+                        <div class="combo-bar-x">Wed</div>
+                    </div>
+                    <div class="combo-bar-group">
+                        <div class="combo-bar combo-bar-1" style="height: 0%;" data-target="80"></div>
+                        <div class="combo-bar combo-bar-2" style="height: 0%;" data-target="55"></div>
+                        <div class="combo-bar-x">Thu</div>
+                    </div>
+                    <div class="combo-bar-group">
+                        <div class="combo-bar combo-bar-1" style="height: 0%;" data-target="70"></div>
+                        <div class="combo-bar combo-bar-2" style="height: 0%;" data-target="85"></div>
+                        <div class="combo-bar-x">Fri</div>
+                    </div>
+                    <div class="combo-bar-group">
+                        <div class="combo-bar combo-bar-1" style="height: 0%;" data-target="90"></div>
+                        <div class="combo-bar combo-bar-2" style="height: 0%;" data-target="65"></div>
+                        <div class="combo-bar-x">Sat</div>
+                    </div>
+                    <div class="combo-bar-group">
+                        <div class="combo-bar combo-bar-1" style="height: 0%;" data-target="60"></div>
+                        <div class="combo-bar combo-bar-2" style="height: 0%;" data-target="40"></div>
+                        <div class="combo-bar-x">Sun</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Grouped Bars</span>
+        <div class="chart-card">
+            <div class="chart-head">
+                <div>
+                    <div class="chart-title">Outlet Enrollment</div>
+                    <div class="chart-subtitle">By region · This quarter</div>
+                </div>
+            </div>
+            <div class="chart-legend">
+                <div class="chart-legend-item">
+                    <span class="chart-legend-dot" style="background:#4361ee;"></span>
+                    North
+                </div>
+                <div class="chart-legend-item">
+                    <span class="chart-legend-dot" style="background:#2e7d32;"></span>
+                    South
+                </div>
+                <div class="chart-legend-item">
+                    <span class="chart-legend-dot" style="background:#f0ad00;"></span>
+                    West
+                </div>
+            </div>
+            <div class="grouped-bar-chart">
+                <div class="grouped-bar-col">
+                    <div class="grouped-bar" style="height:0%;background:#4361ee;" data-value="45" data-target="45"></div>
+                    <div class="grouped-bar" style="height:0%;background:#2e7d32;" data-value="60" data-target="60"></div>
+                    <div class="grouped-bar" style="height:0%;background:#f0ad00;" data-value="30" data-target="30"></div>
+                    <span class="grouped-bar-x">Q1</span>
+                </div>
+                <div class="grouped-bar-col">
+                    <div class="grouped-bar" style="height:0%;background:#4361ee;" data-value="55" data-target="55"></div>
+                    <div class="grouped-bar" style="height:0%;background:#2e7d32;" data-value="40" data-target="40"></div>
+                    <div class="grouped-bar" style="height:0%;background:#f0ad00;" data-value="65" data-target="65"></div>
+                    <span class="grouped-bar-x">Q2</span>
+                </div>
+                <div class="grouped-bar-col">
+                    <div class="grouped-bar" style="height:0%;background:#4361ee;" data-value="70" data-target="70"></div>
+                    <div class="grouped-bar" style="height:0%;background:#2e7d32;" data-value="55" data-target="55"></div>
+                    <div class="grouped-bar" style="height:0%;background:#f0ad00;" data-value="50" data-target="50"></div>
+                    <span class="grouped-bar-x">Q3</span>
+                </div>
+                <div class="grouped-bar-col">
+                    <div class="grouped-bar" style="height:0%;background:#4361ee;" data-value="80" data-target="80"></div>
+                    <div class="grouped-bar" style="height:0%;background:#2e7d32;" data-value="75" data-target="75"></div>
+                    <div class="grouped-bar" style="height:0%;background:#f0ad00;" data-value="70" data-target="70"></div>
+                    <span class="grouped-bar-x">Q4</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Area Chart with Grid</span>
+        <div class="chart-card">
+            <div class="chart-head">
+                <div>
+                    <div class="chart-title">Weekly Points</div>
+                    <div class="chart-subtitle">Earned per day · This week</div>
+                </div>
+            </div>
+            <div class="chart-toolbar">
+                <button class="chart-filter-btn is-active">7D</button>
+                <button class="chart-filter-btn">30D</button>
+                <button class="chart-filter-btn">90D</button>
+            </div>
+            <div class="area-chart">
+                <svg viewBox="0 0 400 180" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#4361ee"></stop>
+                            <stop offset="100%" stop-color="#4361ee" stop-opacity="0"></stop>
+                        </linearGradient>
+                    </defs>
+                    <line class="grid-line" x1="0" y1="40" x2="400" y2="40"></line>
+                    <line class="grid-line" x1="0" y1="80" x2="400" y2="80"></line>
+                    <line class="grid-line" x1="0" y1="120" x2="400" y2="120"></line>
+                    <line class="grid-line" x1="0" y1="160" x2="400" y2="160"></line>
+                    <path class="area-fill" d="M 0 140 L 57 100 L 114 115 L 171 70 L 228 85 L 285 40 L 342 60 L 400 30 L 400 180 L 0 180 Z"></path>
+                    <path class="area-line" d="M 0 140 L 57 100 L 114 115 L 171 70 L 228 85 L 285 40 L 342 60 L 400 30"></path>
+                    <circle class="area-point" cx="0" cy="140" r="4"></circle>
+                    <circle class="area-point" cx="57" cy="100" r="4"></circle>
+                    <circle class="area-point" cx="114" cy="115" r="4"></circle>
+                    <circle class="area-point" cx="171" cy="70" r="4"></circle>
+                    <circle class="area-point" cx="228" cy="85" r="4"></circle>
+                    <circle class="area-point" cx="285" cy="40" r="4"></circle>
+                    <circle class="area-point" cx="342" cy="60" r="4"></circle>
+                    <circle class="area-point" cx="400" cy="30" r="4"></circle>
+                </svg>
+            </div>
+            <div class="area-labels">
+                <span>Mon</span>
+                <span>Tue</span>
+                <span>Wed</span>
+                <span>Thu</span>
+                <span>Fri</span>
+                <span>Sat</span>
+                <span>Sun</span>
+                <span>Today</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Radial Progress Charts</span>
+        <div class="chart-card">
+            <div class="chart-head">
+                <div>
+                    <div class="chart-title">Target Progress</div>
+                    <div class="chart-subtitle">Quarterly performance</div>
+                </div>
+            </div>
+            <div class="radial-wrapper" style="margin-top:16px;">
+                <div class="radial-item">
+                    <div class="radial">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="radial-bg" cx="50" cy="50" r="40"></circle>
+                            <circle class="radial-meter" cx="50" cy="50" r="40" stroke="#4361ee" stroke-dasharray="251.2" stroke-dashoffset="251.2" data-pct="72"></circle>
+                        </svg>
+                        <div class="radial-value">
+                            <div class="radial-number">72%</div>
+                            <div class="radial-label">of target</div>
+                        </div>
+                    </div>
+                    <div class="radial-title">NARTD</div>
+                    <div class="radial-change up">+12% vs LY</div>
+                </div>
+                <div class="radial-item">
+                    <div class="radial">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="radial-bg" cx="50" cy="50" r="40"></circle>
+                            <circle class="radial-meter" cx="50" cy="50" r="40" stroke="#2e7d32" stroke-dasharray="251.2" stroke-dashoffset="251.2" data-pct="45"></circle>
+                        </svg>
+                        <div class="radial-value">
+                            <div class="radial-number">45%</div>
+                            <div class="radial-label">of target</div>
+                        </div>
+                    </div>
+                    <div class="radial-title">Juice</div>
+                    <div class="radial-change down">-8% vs LY</div>
+                </div>
+                <div class="radial-item">
+                    <div class="radial">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="radial-bg" cx="50" cy="50" r="40"></circle>
+                            <circle class="radial-meter" cx="50" cy="50" r="40" stroke="#f0ad00" stroke-dasharray="251.2" stroke-dashoffset="251.2" data-pct="88"></circle>
+                        </svg>
+                        <div class="radial-value">
+                            <div class="radial-number">88%</div>
+                            <div class="radial-label">of target</div>
+                        </div>
+                    </div>
+                    <div class="radial-title">Dairy</div>
+                    <div class="radial-change up">+22% vs LY</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Horizontal Bar List</span>
+        <div class="chart-card">
+            <div class="chart-head">
+                <div>
+                    <div class="chart-title">Top Cities</div>
+                    <div class="chart-subtitle">By enrolled outlets</div>
+                </div>
+            </div>
+            <div class="horizontal-bars" style="margin-top:16px;">
+                <div class="hbar-row">
+                    <div class="hbar-top">
+                        <span class="hbar-label">Mumbai</span>
+                        <span class="hbar-value">245</span>
+                    </div>
+                    <div class="hbar-track">
+                        <div class="hbar-fill" style="width: 0%; background: linear-gradient(90deg, #4cc9f0, #4361ee);" data-target="92"></div>
+                    </div>
+                </div>
+                <div class="hbar-row">
+                    <div class="hbar-top">
+                        <span class="hbar-label">Delhi</span>
+                        <span class="hbar-value">198</span>
+                    </div>
+                    <div class="hbar-track">
+                        <div class="hbar-fill" style="width: 0%; background: linear-gradient(90deg, #4bb543, #2e7d32);" data-target="75"></div>
+                    </div>
+                </div>
+                <div class="hbar-row">
+                    <div class="hbar-top">
+                        <span class="hbar-label">Bengaluru</span>
+                        <span class="hbar-value">167</span>
+                    </div>
+                    <div class="hbar-track">
+                        <div class="hbar-fill" style="width: 0%; background: linear-gradient(90deg, #f0ad00, #c88a00);" data-target="63"></div>
+                    </div>
+                </div>
+                <div class="hbar-row">
+                    <div class="hbar-top">
+                        <span class="hbar-label">Chennai</span>
+                        <span class="hbar-value">142</span>
+                    </div>
+                    <div class="hbar-track">
+                        <div class="hbar-fill" style="width: 0%; background: linear-gradient(90deg, #764ba2, #5a3d7a);" data-target="54"></div>
+                    </div>
+                </div>
+                <div class="hbar-row">
+                    <div class="hbar-top">
+                        <span class="hbar-label">Pune</span>
+                        <span class="hbar-value">118</span>
+                    </div>
+                    <div class="hbar-track">
+                        <div class="hbar-fill" style="width: 0%; background: linear-gradient(90deg, #ff6b6b, #d32f2f);" data-target="45"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Funnel Chart</span>
+        <div class="chart-card">
+            <div class="chart-head">
+                <div>
+                    <div class="chart-title">Campaign Funnel</div>
+                    <div class="chart-subtitle">Conversion at each stage</div>
+                </div>
+            </div>
+            <div class="funnel" style="margin-top:16px;">
+                <div class="funnel-step funnel-step-1">
+                    <div>
+                        <div>Visitors</div>
+                        <div class="funnel-meta">Landing page views</div>
+                    </div>
+                    <span class="funnel-value">12,400</span>
+                </div>
+                <div class="funnel-step funnel-step-2">
+                    <div>
+                        <div>Signed Up</div>
+                        <div class="funnel-meta">Completed registration</div>
+                    </div>
+                    <span class="funnel-value">4,820</span>
+                </div>
+                <div class="funnel-step funnel-step-3">
+                    <div>
+                        <div>Enrolled Outlet</div>
+                        <div class="funnel-meta">Added first outlet</div>
+                    </div>
+                    <span class="funnel-value">2,150</span>
+                </div>
+                <div class="funnel-step funnel-step-4">
+                    <div>
+                        <div>Redeemed Reward</div>
+                        <div class="funnel-meta">Claimed a voucher</div>
+                    </div>
+                    <span class="funnel-value">890</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function animateBars() {
+            document.querySelectorAll(".combo-bar").forEach(function (bar) {
+                bar.style.height = bar.dataset.target + "%";
+            });
+            document.querySelectorAll(".grouped-bar").forEach(function (bar) {
+                bar.style.height = bar.dataset.target + "%";
+            });
+            document.querySelectorAll(".hbar-fill").forEach(function (fill) {
+                fill.style.width = fill.dataset.target + "%";
+            });
+        }
+
+        function animateRadials() {
+            document.querySelectorAll(".radial-meter").forEach(function (circle) {
+                const pct = Number(circle.dataset.pct);
+                const circumference = Number(circle.getAttribute("stroke-dasharray"));
+                setTimeout(function () {
+                    circle.style.strokeDashoffset = circumference - (circumference * pct) / 100;
+                }, 200);
+            });
+        }
+
+        const chartFilterBtns = document.querySelectorAll(".chart-filter-btn");
+        chartFilterBtns.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                chartFilterBtns.forEach(function (b) { b.classList.remove("is-active"); });
+                btn.classList.add("is-active");
+            });
+        });
+
+        setTimeout(function () {
+            animateBars();
+            animateRadials();
+        }, 200);
+    </script>
+</body>
+</html>

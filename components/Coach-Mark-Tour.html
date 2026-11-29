@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach Mark Tour | Component</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            font-family: sans-serif;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .demo-app {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .app-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .app-bell {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            cursor: pointer;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .app-bell-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #d32f2f;
+            border: 2px solid #ffffff;
+        }
+
+        .app-stat {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            background: linear-gradient(135deg, rgba(76, 201, 240, 0.1), rgba(67, 97, 238, 0.1));
+            border-radius: 10px;
+            border: 1px solid rgba(67, 97, 238, 0.15);
+        }
+
+        .app-stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .app-stat-info {
+            flex: 1;
+        }
+
+        .app-stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1.1;
+        }
+
+        .app-stat-label {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .app-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .app-action-btn {
+            padding: 14px 12px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            color: #374151;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: border-color 0.2s ease;
+        }
+
+        .app-action-btn:hover {
+            border-color: #4361ee;
+            color: #4361ee;
+        }
+
+        .app-action-btn span:first-child {
+            font-size: 22px;
+        }
+
+        .app-start-btn {
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .tour-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .tour-overlay.is-active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .tour-spotlight {
+            position: fixed;
+            border-radius: 12px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.7);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .tour-tooltip {
+            position: fixed;
+            z-index: 10000;
+            background: #212529;
+            color: #ffffff;
+            border-radius: 12px;
+            padding: 16px 18px;
+            font-size: 13px;
+            line-height: 1.55;
+            max-width: 300px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.25s ease, transform 0.25s ease, top 0.35s ease, left 0.35s ease;
+            pointer-events: auto;
+        }
+
+        .tour-overlay.is-active .tour-tooltip {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tour-tooltip-arrow {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #212529;
+            transform: rotate(45deg);
+            transition: all 0.35s ease;
+        }
+
+        .tour-tooltip-arrow.arrow-top {
+            top: -7px;
+        }
+
+        .tour-tooltip-arrow.arrow-bottom {
+            bottom: -7px;
+        }
+
+        .tour-tooltip-arrow.arrow-left {
+            left: -7px;
+        }
+
+        .tour-tooltip-arrow.arrow-right {
+            right: -7px;
+        }
+
+        .tour-tooltip-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #4cc9f0;
+            margin-bottom: 4px;
+        }
+
+        .tour-tooltip-text {
+            margin-bottom: 14px;
+        }
+
+        .tour-tooltip-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            gap: 10px;
+        }
+
+        .tour-step-indicator {
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .tour-step-dots {
+            display: flex;
+            gap: 4px;
+            margin-top: 2px;
+        }
+
+        .tour-step-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: background-color 0.2s ease;
+        }
+
+        .tour-step-dot.is-active {
+            background: #4cc9f0;
+        }
+
+        .tour-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .tour-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: filter 0.15s ease;
+        }
+
+        .tour-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .tour-btn-ghost {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .tour-btn-ghost:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .tour-btn-primary {
+            background: #4cc9f0;
+            color: #212529;
+        }
+
+        .tour-btn-primary:hover {
+            filter: brightness(1.1);
+        }
+
+        .tour-skip {
+            display: block;
+            margin-top: 12px;
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+        }
+
+        .tour-skip:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=notifications,payments,photo_camera,upload&display=block">
+<style>
+
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <span class="demo-title">Coach Mark Tour — Click "Start Tour"</span>
+
+    <div class="demo-app">
+        <div class="app-header">
+            <span class="app-title">Dashboard</span>
+            <button class="app-bell" id="tour-step-1">
+                <span class="ms" aria-hidden="true">notifications</span>
+                <span class="app-bell-dot"></span>
+            </button>
+        </div>
+
+        <div class="app-stat" id="tour-step-2">
+            <div class="app-stat-icon"><span class="ms" aria-hidden="true">payments</span></div>
+            <div class="app-stat-info">
+                <div class="app-stat-value">₹5,000</div>
+                <div class="app-stat-label">Total Winnings</div>
+            </div>
+        </div>
+
+        <div class="app-actions">
+            <button class="app-action-btn" id="tour-step-3">
+                <span><span class="ms" aria-hidden="true">photo_camera</span></span>
+                <span>Scan QR</span>
+            </button>
+            <button class="app-action-btn">
+                <span><span class="ms" aria-hidden="true">upload</span></span>
+                <span>Upload Bill</span>
+            </button>
+        </div>
+
+        <button class="app-start-btn" id="startTourBtn">Start Tour</button>
+    </div>
+
+    <div class="tour-overlay" id="tourOverlay">
+        <div class="tour-spotlight" id="tourSpotlight"></div>
+        <div class="tour-tooltip" id="tourTooltip">
+            <div class="tour-tooltip-arrow" id="tourArrow"></div>
+            <div class="tour-tooltip-title" id="tourTitle"></div>
+            <div class="tour-tooltip-text" id="tourText"></div>
+            <div class="tour-tooltip-footer">
+                <div>
+                    <div class="tour-step-indicator" id="tourStepLabel"></div>
+                    <div class="tour-step-dots" id="tourDots"></div>
+                </div>
+                <div class="tour-actions">
+                    <button class="tour-btn tour-btn-ghost" id="tourPrev">Back</button>
+                    <button class="tour-btn tour-btn-primary" id="tourNext">Next</button>
+                </div>
+            </div>
+            <button class="tour-skip" id="tourSkip">Skip tour</button>
+        </div>
+    </div>
+
+    <script>
+        const steps = [
+            {
+                target: "#tour-step-1",
+                title: "Notifications",
+                text: "Tap here to view your latest rewards, verification updates, and campaign news.",
+                position: "bottom"
+            },
+            {
+                target: "#tour-step-2",
+                title: "Total Winnings",
+                text: "This card shows your total earned rewards. Tap to see a detailed breakdown.",
+                position: "bottom"
+            },
+            {
+                target: "#tour-step-3",
+                title: "Scan & Earn",
+                text: "Scan the QR code at any partner outlet to instantly earn points and unlock challenges.",
+                position: "top"
+            }
+        ];
+
+        const overlay = document.getElementById("tourOverlay");
+        const spotlight = document.getElementById("tourSpotlight");
+        const tooltip = document.getElementById("tourTooltip");
+        const arrow = document.getElementById("tourArrow");
+        const titleEl = document.getElementById("tourTitle");
+        const textEl = document.getElementById("tourText");
+        const stepLabel = document.getElementById("tourStepLabel");
+        const dotsWrap = document.getElementById("tourDots");
+        const prevBtn = document.getElementById("tourPrev");
+        const nextBtn = document.getElementById("tourNext");
+        const skipBtn = document.getElementById("tourSkip");
+        const startBtn = document.getElementById("startTourBtn");
+
+        let currentStep = 0;
+        let isActive = false;
+
+        steps.forEach(function (_, i) {
+            const dot = document.createElement("div");
+            dot.className = "tour-step-dot" + (i === 0 ? " is-active" : "");
+            dotsWrap.appendChild(dot);
+        });
+
+        function positionElements() {
+            const step = steps[currentStep];
+            const target = document.querySelector(step.target);
+            if (!target) return;
+
+            const rect = target.getBoundingClientRect();
+            const padding = 6;
+
+            spotlight.style.top = rect.top - padding + "px";
+            spotlight.style.left = rect.left - padding + "px";
+            spotlight.style.width = rect.width + padding * 2 + "px";
+            spotlight.style.height = rect.height + padding * 2 + "px";
+
+            const tooltipRect = tooltip.getBoundingClientRect();
+            const gap = 16;
+            let top, left;
+            let arrowPos;
+
+            if (step.position === "bottom") {
+                top = rect.bottom + gap;
+                left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+                arrow.className = "tour-tooltip-arrow arrow-top";
+                arrowPos = { top: -7, left: "40px" };
+            } else if (step.position === "top") {
+                top = rect.top - tooltipRect.height - gap;
+                left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+                arrow.className = "tour-tooltip-arrow arrow-bottom";
+                arrowPos = { top: "calc(100% - 7px)", left: "40px" };
+            } else if (step.position === "right") {
+                top = rect.top + rect.height / 2 - tooltipRect.height / 2;
+                left = rect.right + gap;
+                arrow.className = "tour-tooltip-arrow arrow-left";
+                arrowPos = { top: "40px", left: -7 };
+            } else if (step.position === "left") {
+                top = rect.top + rect.height / 2 - tooltipRect.height / 2;
+                left = rect.left - tooltipRect.width - gap;
+                arrow.className = "tour-tooltip-arrow arrow-right";
+                arrowPos = { top: "40px", left: "calc(100% - 7px)" };
+            }
+
+            const margin = 12;
+            if (left < margin) left = margin;
+            if (left + tooltipRect.width > window.innerWidth - margin) {
+                left = window.innerWidth - tooltipRect.width - margin;
+            }
+            if (top < margin) top = margin;
+
+            tooltip.style.top = top + "px";
+            tooltip.style.left = left + "px";
+
+            arrow.style.top = arrowPos.top;
+            arrow.style.left = arrowPos.left;
+
+            const targetCenterX = rect.left + rect.width / 2;
+            if (step.position === "bottom" || step.position === "top") {
+                const arrowLeft = targetCenterX - left - 7;
+                arrow.style.left = Math.max(16, Math.min(arrowLeft, tooltipRect.width - 30)) + "px";
+            }
+        }
+
+        function renderStep() {
+            const step = steps[currentStep];
+            titleEl.textContent = step.title;
+            textEl.textContent = step.text;
+            stepLabel.textContent = "Step " + (currentStep + 1) + " of " + steps.length;
+
+            dotsWrap.querySelectorAll(".tour-step-dot").forEach(function (d, i) {
+                d.classList.toggle("is-active", i === currentStep);
+            });
+
+            prevBtn.disabled = currentStep === 0;
+            nextBtn.textContent = currentStep === steps.length - 1 ? "Done" : "Next";
+
+            positionElements();
+        }
+
+        function startTour() {
+            isActive = true;
+            currentStep = 0;
+            overlay.classList.add("is-active");
+            renderStep();
+        }
+
+        function endTour() {
+            isActive = false;
+            overlay.classList.remove("is-active");
+        }
+
+        function goNext() {
+            if (currentStep >= steps.length - 1) {
+                endTour();
+            } else {
+                currentStep++;
+                renderStep();
+            }
+        }
+
+        function goPrev() {
+            if (currentStep > 0) {
+                currentStep--;
+                renderStep();
+            }
+        }
+
+        startBtn.addEventListener("click", startTour);
+        nextBtn.addEventListener("click", goNext);
+        prevBtn.addEventListener("click", goPrev);
+        skipBtn.addEventListener("click", endTour);
+
+        document.addEventListener("keydown", function (e) {
+            if (!isActive) return;
+            if (e.key === "Escape") endTour();
+            if (e.key === "ArrowRight") goNext();
+            if (e.key === "ArrowLeft") goPrev();
+        });
+
+        window.addEventListener("resize", function () {
+            if (isActive) positionElements();
+        });
+
+        window.addEventListener("scroll", function () {
+            if (isActive) positionElements();
+        }, true);
+    </script>
+</body>
+</html>

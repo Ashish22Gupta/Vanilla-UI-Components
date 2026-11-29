@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rich Text Editor | Component</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            font-family: sans-serif;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .editor {
+            width: 100%;
+            max-width: 640px;
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+
+        .editor-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2px;
+            padding: 8px 10px;
+            background: #fafbfc;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .tb-group {
+            display: flex;
+            gap: 2px;
+            padding-right: 6px;
+            margin-right: 6px;
+            border-right: 1px solid #e5e7eb;
+        }
+
+        .tb-group:last-child {
+            border-right: none;
+            padding-right: 0;
+            margin-right: 0;
+        }
+
+        .tb-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background: transparent;
+            color: #374151;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+
+        .tb-btn:hover {
+            background: #eef2f7;
+            border-color: #e5e7eb;
+        }
+
+        .tb-btn.is-active {
+            background: #4361ee;
+            border-color: #4361ee;
+            color: #ffffff;
+        }
+
+        .tb-btn i {
+            font-style: normal;
+            font-weight: 800;
+        }
+
+        .tb-select {
+            height: 32px;
+            padding: 0 26px 0 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            color: #374151;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 16 16'%3E%3Cpath fill='%236b7280' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+        }
+
+        .tb-select:hover {
+            border-color: #4361ee;
+        }
+
+        .editor-content {
+            min-height: 240px;
+            max-height: 400px;
+            padding: 18px 20px;
+            font-size: 14px;
+            line-height: 1.65;
+            color: #212529;
+            outline: none;
+            overflow-y: auto;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .editor-content:empty::before {
+            content: attr(data-placeholder);
+            color: #9ca3af;
+            pointer-events: none;
+        }
+
+        .editor-content h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 12px 0 8px;
+            line-height: 1.3;
+        }
+
+        .editor-content h2 {
+            font-size: 19px;
+            font-weight: 700;
+            margin: 10px 0 6px;
+            line-height: 1.3;
+        }
+
+        .editor-content p {
+            margin: 6px 0;
+        }
+
+        .editor-content ul,
+        .editor-content ol {
+            padding-left: 24px;
+            margin: 6px 0;
+        }
+
+        .editor-content li {
+            margin: 3px 0;
+        }
+
+        .editor-content blockquote {
+            border-left: 3px solid #4361ee;
+            padding: 4px 14px;
+            margin: 10px 0;
+            color: #4b5563;
+            font-style: italic;
+            background: #f7f9fb;
+        }
+
+        .editor-content pre {
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        .editor-content code {
+            background: #f1f3f7;
+            color: #d63384;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: 12px;
+        }
+
+        .editor-content pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        .editor-content a {
+            color: #4361ee;
+            text-decoration: underline;
+        }
+
+        .editor-content img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+
+        .editor-content hr {
+            border: none;
+            height: 1px;
+            background: #e5e7eb;
+            margin: 16px 0;
+        }
+
+        .editor-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            background: #fafbfc;
+            border-top: 1px solid #e5e7eb;
+            gap: 12px;
+        }
+
+        .editor-stats {
+            display: flex;
+            gap: 14px;
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .editor-stats strong {
+            color: #212529;
+            font-weight: 700;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .editor-btn {
+            padding: 7px 16px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s ease;
+        }
+
+        .editor-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        .editor-btn-ghost {
+            background: transparent;
+            color: #6b7280;
+            border: 1px solid #e5e7eb;
+        }
+
+        .editor-btn-ghost:hover {
+            background: #f1f3f7;
+        }
+
+        .editor-btn-primary {
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+        }
+
+        .link-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .link-modal.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .link-modal-content {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 22px;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            transform: scale(0.94);
+            transition: transform 0.2s ease;
+        }
+
+        .link-modal.is-open .link-modal-content {
+            transform: scale(1);
+        }
+
+        .link-modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 14px;
+        }
+
+        .link-modal-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #212529;
+            outline: none;
+            margin-bottom: 12px;
+        }
+
+        .link-modal-input:focus {
+            border-color: #4361ee;
+        }
+
+        .link-modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .link-modal-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+        }
+
+        .link-modal-btn-ghost {
+            background: #f1f3f7;
+            color: #374151;
+        }
+
+        .link-modal-btn-primary {
+            background: #4361ee;
+            color: #ffffff;
+        }
+
+        .color-picker {
+            position: absolute;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 8px;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+        }
+
+        .color-picker.is-open {
+            display: grid;
+        }
+
+        .color-swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.15);
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=backspace,check,format_quote,image,link,redo,undo&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <span class="demo-title">Rich Text Editor</span>
+
+    <div class="editor">
+        <div class="editor-toolbar">
+            <div class="tb-group">
+                <select class="tb-select" id="fontSizeSelect" title="Font size">
+                    <option value="3">Normal</option>
+                    <option value="2">Small</option>
+                    <option value="4">Medium</option>
+                    <option value="5">Large</option>
+                    <option value="6">Huge</option>
+                </select>
+            </div>
+
+            <div class="tb-group">
+                <button class="tb-btn" data-cmd="bold" title="Bold"><i>B</i></button>
+                <button class="tb-btn" data-cmd="italic" title="Italic"><i style="font-style:italic;">I</i></button>
+                <button class="tb-btn" data-cmd="underline" title="Underline"><i style="text-decoration:underline;">U</i></button>
+                <button class="tb-btn" data-cmd="strikeThrough" title="Strikethrough"><i style="text-decoration:line-through;">S</i></button>
+            </div>
+
+            <div class="tb-group">
+                <button class="tb-btn" data-block="h1" title="Heading 1">H1</button>
+                <button class="tb-btn" data-block="h2" title="Heading 2">H2</button>
+                <button class="tb-btn" data-block="p" title="Paragraph">¶</button>
+            </div>
+
+            <div class="tb-group">
+                <button class="tb-btn" data-cmd="insertUnorderedList" title="Bullet list">•</button>
+                <button class="tb-btn" data-cmd="insertOrderedList" title="Numbered list">1.</button>
+                <button class="tb-btn" data-block="blockquote" title="Quote"><span class="ms" aria-hidden="true">format_quote</span></button>
+            </div>
+
+            <div class="tb-group">
+                <button class="tb-btn" data-cmd="justifyLeft" title="Align left">≡</button>
+                <button class="tb-btn" data-cmd="justifyCenter" title="Align center">⋮</button>
+                <button class="tb-btn" data-cmd="justifyRight" title="Align right">≣</button>
+            </div>
+
+            <div class="tb-group">
+                <button class="tb-btn" id="linkBtn" title="Insert link"><span class="ms" aria-hidden="true">link</span></button>
+                <button class="tb-btn" id="imageBtn" title="Insert image"><span class="ms" aria-hidden="true">image</span></button>
+                <button class="tb-btn" id="codeBtn" title="Code block">{ }</button>
+                <button class="tb-btn" data-cmd="insertHorizontalRule" title="Divider">—</button>
+            </div>
+
+            <div class="tb-group">
+                <button class="tb-btn" data-cmd="undo" title="Undo"><span class="ms" aria-hidden="true">undo</span></button>
+                <button class="tb-btn" data-cmd="redo" title="Redo"><span class="ms" aria-hidden="true">redo</span></button>
+                <button class="tb-btn" id="clearFormatBtn" title="Clear formatting"><span class="ms" aria-hidden="true">backspace</span></button>
+            </div>
+        </div>
+
+        <div
+            class="editor-content"
+            id="editorContent"
+            contenteditable="true"
+            data-placeholder="Start typing your note..."
+        ></div>
+
+        <div class="editor-footer">
+            <div class="editor-stats">
+                <span><strong id="wordCount">0</strong> words</span>
+                <span><strong id="charCount">0</strong> characters</span>
+                <span><strong id="savedIndicator">Saved</strong></span>
+            </div>
+            <div class="editor-actions">
+                <button class="editor-btn editor-btn-ghost" id="clearBtn">Clear</button>
+                <button class="editor-btn editor-btn-primary" id="saveBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="link-modal" id="linkModal">
+        <div class="link-modal-content">
+            <div class="link-modal-title">Insert Link</div>
+            <input type="url" class="link-modal-input" id="linkInput" placeholder="https://example.com">
+            <div class="link-modal-actions">
+                <button class="link-modal-btn link-modal-btn-ghost" id="linkCancel">Cancel</button>
+                <button class="link-modal-btn link-modal-btn-primary" id="linkInsert">Insert</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const editor = document.getElementById("editorContent");
+        const wordCount = document.getElementById("wordCount");
+        const charCount = document.getElementById("charCount");
+        const savedIndicator = document.getElementById("savedIndicator");
+        const linkModal = document.getElementById("linkModal");
+        const linkInput = document.getElementById("linkInput");
+
+        let savedSelection = null;
+        let savedRange = null;
+
+        document.execCommand("defaultParagraphSeparator", false, "p");
+
+        document.querySelectorAll(".tb-btn[data-cmd]").forEach(function (btn) {
+            btn.addEventListener("click", function (e) {
+                e.preventDefault();
+                editor.focus();
+                document.execCommand(btn.dataset.cmd, false, null);
+                updateToolbarState();
+                updateStats();
+            });
+        });
+
+        document.querySelectorAll(".tb-btn[data-block]").forEach(function (btn) {
+            btn.addEventListener("click", function (e) {
+                e.preventDefault();
+                editor.focus();
+                const block = btn.dataset.block;
+                document.execCommand("formatBlock", false, "<" + block + ">");
+                updateToolbarState();
+            });
+        });
+
+        document.getElementById("fontSizeSelect").addEventListener("change", function () {
+            editor.focus();
+            document.execCommand("fontSize", false, this.value);
+            updateStats();
+        });
+
+        function updateToolbarState() {
+            ["bold", "italic", "underline", "strikeThrough", "insertUnorderedList", "insertOrderedList"].forEach(function (cmd) {
+                document.querySelectorAll('[data-cmd="' + cmd + '"]').forEach(function (btn) {
+                    btn.classList.toggle("is-active", document.queryCommandState(cmd));
+                });
+            });
+        }
+
+        function updateStats() {
+            const text = editor.innerText.trim();
+            const words = text === "" ? 0 : text.split(/\s+/).length;
+            const chars = text.length;
+            wordCount.textContent = words;
+            charCount.textContent = chars;
+            savedIndicator.textContent = "Unsaved changes";
+            savedIndicator.style.color = "#c88a00";
+        }
+
+        editor.addEventListener("input", updateStats);
+        editor.addEventListener("keyup", updateToolbarState);
+        editor.addEventListener("mouseup", updateToolbarState);
+
+        editor.addEventListener("keydown", function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === "b") {
+                e.preventDefault();
+                document.execCommand("bold", false, null);
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === "i") {
+                e.preventDefault();
+                document.execCommand("italic", false, null);
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === "u") {
+                e.preventDefault();
+                document.execCommand("underline", false, null);
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+                e.preventDefault();
+                openLinkModal();
+            }
+        });
+
+        function saveSelection() {
+            const sel = window.getSelection();
+            if (sel.rangeCount > 0) {
+                savedRange = sel.getRangeAt(0);
+            }
+        }
+
+        function restoreSelection() {
+            if (savedRange) {
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(savedRange);
+            }
+        }
+
+        function openLinkModal() {
+            saveSelection();
+            linkInput.value = "";
+            linkModal.classList.add("is-open");
+            setTimeout(function () {
+                linkInput.focus();
+            }, 100);
+        }
+
+        document.getElementById("linkBtn").addEventListener("click", function (e) {
+            e.preventDefault();
+            openLinkModal();
+        });
+
+        document.getElementById("linkCancel").addEventListener("click", function () {
+            linkModal.classList.remove("is-open");
+        });
+
+        document.getElementById("linkInsert").addEventListener("click", function () {
+            const url = linkInput.value.trim();
+            if (!url) return;
+
+            editor.focus();
+            restoreSelection();
+            document.execCommand("createLink", false, url);
+            linkModal.classList.remove("is-open");
+            updateStats();
+        });
+
+        linkInput.addEventListener("keypress", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                document.getElementById("linkInsert").click();
+            }
+        });
+
+        document.getElementById("imageBtn").addEventListener("click", function (e) {
+            e.preventDefault();
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = "image/*";
+            input.addEventListener("change", function () {
+                const file = input.files && input.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (evt) {
+                    editor.focus();
+                    document.execCommand("insertImage", false, evt.target.result);
+                    updateStats();
+                };
+                reader.readAsDataURL(file);
+            });
+            input.click();
+        });
+
+        document.getElementById("codeBtn").addEventListener("click", function (e) {
+            e.preventDefault();
+            const sel = window.getSelection();
+            const text = sel.toString() || "code here";
+            editor.focus();
+            document.execCommand("insertHTML", false, "<pre><code>" + text + "</code></pre><p><br></p>");
+            updateStats();
+        });
+
+        document.getElementById("clearFormatBtn").addEventListener("click", function (e) {
+            e.preventDefault();
+            editor.focus();
+            document.execCommand("removeFormat", false, null);
+            document.execCommand("formatBlock", false, "<p>");
+            updateToolbarState();
+        });
+
+        document.getElementById("clearBtn").addEventListener("click", function () {
+            if (editor.innerText.trim() === "") return;
+            if (confirm("Clear all content?")) {
+                editor.innerHTML = "";
+                updateStats();
+                updateToolbarState();
+            }
+        });
+
+        document.getElementById("saveBtn").addEventListener("click", function () {
+            this.textContent = "Saving...";
+            this.disabled = true;
+            setTimeout(function () {
+                savedIndicator.innerHTML = "<span class=ms>check</span> Saved";
+                savedIndicator.style.color = "#2e7d32";
+                document.getElementById("saveBtn").textContent = "Save";
+                document.getElementById("saveBtn").disabled = false;
+            }, 600);
+        });
+
+        editor.innerHTML =
+            '<h1>Campaign Notes</h1>' +
+            '<p>Track your <strong>QPS target</strong> and update the team on progress. Use the toolbar above to format your notes.</p>' +
+            '<h2>This week</h2>' +
+            '<ul>' +
+            '<li>Enrolled <strong>3 outlets</strong> in Pune</li>' +
+            '<li>Uploaded <em>5 bills</em> for verification</li>' +
+            '<li>Scanned QR at <code>OUTLET-2847</code></li>' +
+            '</ul>' +
+            '<blockquote>Remember: targets reset every 90 days.</blockquote>' +
+            '<p>Next steps: contact <a href="#">@anita.mehta</a> for the referral plan.</p>';
+
+        updateStats();
+        savedIndicator.innerHTML = "<span class=ms>check</span> Saved";
+        savedIndicator.style.color = "#2e7d32";
+    </script>
+</body>
+</html>

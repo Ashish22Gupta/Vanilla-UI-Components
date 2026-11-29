@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accessibility &amp; Utilities | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 0 0 8px 8px;
+            text-decoration: none;
+            z-index: 1000;
+            transition: top 0.2s ease;
+        }
+
+        .skip-link:focus {
+            top: 0;
+            outline: 3px solid #f0ad00;
+        }
+
+        .skip-demo-box {
+            position: relative;
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .skip-demo-text {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.55;
+            margin-bottom: 12px;
+        }
+
+        .skip-demo-hint {
+            font-size: 12px;
+            color: #4361ee;
+            font-weight: 700;
+            padding: 8px 12px;
+            background: rgba(67, 97, 238, 0.08);
+            border-radius: 8px;
+        }
+
+        .focus-ring-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .focus-ring-btn:focus-visible {
+            outline: 3px solid #f0ad00;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 6px rgba(240, 173, 0, 0.2);
+        }
+
+        .focus-demo-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 16px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        .aria-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #ffffff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            transition: all 0.15s ease;
+        }
+
+        .aria-toggle[aria-pressed="true"] {
+            background: #4361ee;
+            border-color: #4361ee;
+            color: #ffffff;
+        }
+
+        .aria-toggle[aria-pressed="true"] .aria-toggle-dot {
+            background: #ffffff;
+        }
+
+        .aria-toggle-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            transition: background-color 0.15s ease;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .live-region {
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: rgba(75, 181, 67, 0.1);
+            border: 1px solid rgba(75, 181, 67, 0.3);
+            color: #2e7d32;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .live-region.is-visible {
+            display: block;
+        }
+
+        .reduced-motion-demo {
+            position: relative;
+            height: 100px;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 12px;
+        }
+
+        .reduced-motion-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e5e7eb;
+            border-top-color: #4361ee;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reduced-motion-spinner {
+                animation: none;
+                border-top-color: #4361ee;
+                border-color: #4361ee;
+                border-style: dashed;
+            }
+        }
+
+        .reduced-motion-info {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        .reduced-motion-info strong {
+            color: #212529;
+        }
+
+        .contrast-demo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .contrast-box {
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .contrast-pass {
+            background: #212529;
+            color: #ffffff;
+        }
+
+        .contrast-fail {
+            background: #ffc107;
+            color: #ffffff;
+        }
+
+        .contrast-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            opacity: 0.8;
+            margin-bottom: 6px;
+        }
+
+        .contrast-value {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .contrast-ratio {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .contrast-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+        }
+
+        .contrast-badge-pass {
+            background: #4bb543;
+            color: #ffffff;
+        }
+
+        .contrast-badge-fail {
+            background: #d32f2f;
+            color: #ffffff;
+        }
+
+        .visually-hidden {
+            clip: rect(0 0 0 0);
+            clip-path: inset(50%);
+            height: 1px;
+            width: 1px;
+            overflow: hidden;
+            position: absolute;
+            white-space: nowrap;
+        }
+
+        .screen-reader-form {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .sr-form-group {
+            margin-bottom: 16px;
+        }
+
+        .sr-form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 6px;
+        }
+
+        .sr-form-label .required {
+            color: #d32f2f;
+        }
+
+        .sr-form-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #212529;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .sr-form-input:focus {
+            border-color: #4361ee;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.12);
+        }
+
+        .sr-form-help {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .keyboard-hints {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 14px 18px;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 10px 14px;
+            align-items: center;
+        }
+
+        .keyboard-hints kbd {
+            padding: 3px 8px;
+            border: 1px solid #d1d5db;
+            border-bottom-width: 2px;
+            border-radius: 5px;
+            background: #f7f9fb;
+            font-family: monospace;
+            font-size: 11px;
+            font-weight: 700;
+            color: #374151;
+            min-width: 28px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .keyboard-hints span {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .landmark-demo {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            font-size: 11px;
+        }
+
+        .landmark-row {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border-bottom: 1px solid #f1f3f7;
+            gap: 10px;
+        }
+
+        .landmark-row:last-child {
+            border-bottom: none;
+        }
+
+        .landmark-tag {
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: rgba(67, 97, 238, 0.1);
+            color: #2940a0;
+            font-family: monospace;
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .landmark-desc {
+            color: #6b7280;
+        }
+
+        .tooltip-aria {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip-aria-trigger {
+            width: 32px;
+            height: 32px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .tooltip-aria-trigger:hover,
+        .tooltip-aria-trigger:focus {
+            border-color: #4361ee;
+            color: #4361ee;
+        }
+
+        .tooltip-aria-content {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 12px;
+            background: #212529;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.15s ease, visibility 0.15s ease;
+            pointer-events: none;
+        }
+
+        .tooltip-aria-content::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: #212529;
+        }
+
+        .tooltip-aria-trigger:hover + .tooltip-aria-content,
+        .tooltip-aria-trigger:focus + .tooltip-aria-content {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .high-contrast-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: #212529;
+            color: #ffffff;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 2px solid #f0ad00;
+        }
+
+        .high-contrast-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f0ad00;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=bolt&display=block">
+<style>
+
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div class="demo-section">
+        <span class="demo-title">Skip Link</span>
+        <div class="skip-demo-box">
+            <div class="skip-demo-text">
+                Press <kbd style="padding:2px 6px;background:#f7f9fb;border:1px solid #d1d5db;border-radius:4px;font-family:monospace;font-size:11px;">Tab</kbd> from the top of the page — a "Skip to main content" link slides in. This is critical for keyboard users to bypass repetitive navigation.
+            </div>
+            <div class="skip-demo-hint">
+                <span class="ms" aria-hidden="true">bolt</span> Try pressing Tab now to see it appear
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Focus Ring (visible only on keyboard)</span>
+        <div class="focus-demo-row">
+            <button class="focus-ring-btn">Primary Button</button>
+            <button class="focus-ring-btn" style="background:transparent;color:#4361ee;border:1.5px solid #4361ee;">Secondary</button>
+            <button class="focus-ring-btn" style="background:#d32f2f;">Danger</button>
+        </div>
+        <div class="skip-demo-text" style="font-size:12px;">
+            Tab through the buttons to see the gold focus ring. Clicking with a mouse won't trigger it — that's the point of <code style="font-family:monospace;background:#f1f3f7;padding:1px 5px;border-radius:3px;">:focus-visible</code>.
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">ARIA Toggle (aria-pressed)</span>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="aria-toggle" aria-pressed="false" data-aria-toggle>
+                <span class="aria-toggle-dot"></span>
+                Notifications
+            </button>
+            <button class="aria-toggle" aria-pressed="true" data-aria-toggle>
+                <span class="aria-toggle-dot"></span>
+                Dark mode
+            </button>
+            <button class="aria-toggle" aria-pressed="false" data-aria-toggle>
+                <span class="aria-toggle-dot"></span>
+                Auto-play
+            </button>
+        </div>
+        <div class="skip-demo-text" style="font-size:12px;">
+            Screen readers announce "pressed" or "not pressed" automatically. Toggle states are always clear.
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Live Region (screen reader announcements)</span>
+        <div class="live-region is-visible" role="status" aria-live="polite" id="liveRegion">
+            Ready to announce changes
+        </div>
+        <button class="focus-ring-btn" id="announceBtn" style="width:fit-content;">
+            Announce update
+        </button>
+        <div class="skip-demo-text" style="font-size:12px;">
+            This uses <code style="font-family:monospace;background:#f1f3f7;padding:1px 5px;border-radius:3px;">aria-live="polite"</code> so screen readers read changes without interrupting the user.
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Reduced Motion Support</span>
+        <div class="reduced-motion-demo">
+            <div class="reduced-motion-spinner"></div>
+            <div class="reduced-motion-info">
+                <strong>prefers-reduced-motion</strong><br>
+                This spinner stops animating for users who have "reduce motion" enabled in their OS settings. The visual indicator remains but doesn't spin.
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Contrast Check</span>
+        <div class="contrast-demo">
+            <div class="contrast-box contrast-pass">
+                <div class="contrast-label">Dark on Light</div>
+                <div class="contrast-value">Good contrast</div>
+                <div class="contrast-ratio">Ratio 12.4 : 1</div>
+                <span class="contrast-badge contrast-badge-pass">WCAG AAA</span>
+            </div>
+            <div class="contrast-box contrast-fail">
+                <div class="contrast-label">White on Yellow</div>
+                <div class="contrast-value">Poor contrast</div>
+                <div class="contrast-ratio">Ratio 1.6 : 1</div>
+                <span class="contrast-badge contrast-badge-fail">Fails AA</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Screen Reader Form</span>
+        <div class="screen-reader-form">
+            <div class="sr-form-group">
+                <label class="sr-form-label" for="srName">
+                    Full Name <span class="required" aria-hidden="true">*</span>
+                </label>
+                <input
+                    type="text"
+                    id="srName"
+                    class="sr-form-input"
+                    placeholder="Enter your name"
+                    aria-required="true"
+                    aria-describedby="srNameHelp"
+                >
+                <div class="sr-form-help" id="srNameHelp">
+                    Use your full legal name as on your PAN card.
+                </div>
+            </div>
+
+            <div class="sr-form-group">
+                <label class="sr-form-label" for="srEmail">
+                    Email <span class="required" aria-hidden="true">*</span>
+                </label>
+                <input
+                    type="email"
+                    id="srEmail"
+                    class="sr-form-input"
+                    placeholder="you@example.com"
+                    aria-required="true"
+                >
+            </div>
+
+            <button class="focus-ring-btn" type="button" style="width:100%;">
+                Submit
+            </button>
+        </div>
+        <div class="skip-demo-text" style="font-size:12px;">
+            Screen readers announce field labels, whether they're required, and the help text automatically.
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Keyboard Shortcuts Panel</span>
+        <div class="keyboard-hints">
+            <kbd>Ctrl</kbd>
+            <span>+</span>
+            <kbd>K</kbd>
+            <span>Open command palette</span>
+            <kbd>Esc</kbd>
+            <span style="grid-column: span 3;">Close modals / popovers</span>
+            <kbd>Tab</kbd>
+            <span style="grid-column: span 3;">Move focus to next element</span>
+            <kbd>Shift</kbd>
+            <span>+</span>
+            <kbd>Tab</kbd>
+            <span>Move focus backward</span>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">ARIA Tooltip</span>
+        <div style="display:flex;align-items:center;gap:14px;">
+            <span class="skip-demo-text" style="margin:0;flex:1;">
+                Hover or focus the icon to see a screen-reader-friendly tooltip.
+            </span>
+            <div class="tooltip-aria">
+                <button
+                    class="tooltip-aria-trigger"
+                    aria-describedby="tooltipText"
+                >
+                    ?
+                </button>
+                <div class="tooltip-aria-content" id="tooltipText" role="tooltip">
+                    This is a contextual help tooltip
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Semantic Landmarks</span>
+        <div class="landmark-demo">
+            <div class="landmark-row">
+                <span class="landmark-tag">&lt;header&gt;</span>
+                <span class="landmark-desc">Site header / top bar</span>
+            </div>
+            <div class="landmark-row">
+                <span class="landmark-tag">&lt;nav&gt;</span>
+                <span class="landmark-desc">Primary navigation</span>
+            </div>
+            <div class="landmark-row">
+                <span class="landmark-tag">&lt;main&gt;</span>
+                <span class="landmark-desc">Main content area</span>
+            </div>
+            <div class="landmark-row">
+                <span class="landmark-tag">&lt;aside&gt;</span>
+                <span class="landmark-desc">Sidebar / supplementary</span>
+            </div>
+            <div class="landmark-row">
+                <span class="landmark-tag">&lt;footer&gt;</span>
+                <span class="landmark-desc">Site footer</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">High-Contrast Badge</span>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <span class="high-contrast-badge">
+                <span class="high-contrast-dot"></span>
+                Accessible
+            </span>
+            <span class="high-contrast-badge" style="background:#ffffff;color:#212529;">
+                <span class="high-contrast-dot" style="background:#4bb543;"></span>
+                Verified
+            </span>
+        </div>
+    </div>
+
+    <main id="main-content">
+        <div class="demo-section">
+            <span class="demo-title">Visually Hidden Text (.sr-only)</span>
+            <div class="skip-demo-box">
+                <p class="skip-demo-text" style="margin:0;">
+                    Below is a button with an icon only. Screen reader users hear "Close dialog" even though there's no visible text — thanks to <code style="font-family:monospace;background:#f1f3f7;padding:1px 5px;border-radius:3px;">.sr-only</code>.
+                </p>
+                <button class="focus-ring-btn" style="width:36px;height:36px;padding:0;margin-top:12px;">
+                    ×
+                    <span class="sr-only">Close dialog</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.querySelectorAll("[data-aria-toggle]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                const pressed = btn.getAttribute("aria-pressed") === "true";
+                btn.setAttribute("aria-pressed", String(!pressed));
+            });
+        });
+
+        const liveRegion = document.getElementById("liveRegion");
+        const announceBtn = document.getElementById("announceBtn");
+        let announceCounter = 0;
+
+        announceBtn.addEventListener("click", function () {
+            announceCounter++;
+            const messages = [
+                "Your changes have been saved.",
+                "Voucher successfully added to your wallet.",
+                "3 new notifications received.",
+                "Bill verified. Points credited.",
+                "Your profile has been updated."
+            ];
+            liveRegion.textContent = messages[announceCounter % messages.length];
+            liveRegion.classList.add("is-visible");
+        });
+
+        const skipLink = document.querySelector(".skip-link");
+        const mainContent = document.getElementById("main-content");
+
+        skipLink.addEventListener("click", function (e) {
+            e.preventDefault();
+            mainContent.setAttribute("tabindex", "-1");
+            mainContent.focus();
+            mainContent.scrollIntoView({ behavior: "smooth" });
+        });
+    </script>
+</body>
+</html>

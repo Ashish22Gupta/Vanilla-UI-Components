@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Pill Dropdown | Component</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #f4f6f9;
+        }
+
+        .custom-dropdown {
+            position: relative;
+            cursor: pointer;
+            background: #ffffff;
+            border: 3px solid #DDB353;
+            border-radius: 16px;
+            max-width: 320px;
+            width: 220px;
+            box-shadow: 0 0 8px rgba(221, 179, 83, 0.4);
+        }
+
+        .dropdown-trigger {
+            padding: 10px 52px 10px 12px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #444444;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .custom-dropdown::after {
+            content: "";
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid #DDB353;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23111111' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") no-repeat center,
+                linear-gradient(113deg, #A47F2E 5.82%, #F5D075 28.33%, #EAC26D 50.83%, #FEE892 73.34%, #B48B31 95.85%);
+            pointer-events: none;
+            transition: transform 0.2s ease;
+        }
+
+        .custom-dropdown.open::after {
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23111111' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 4.86l-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z'/%3E%3C/svg%3E") no-repeat center,
+                linear-gradient(113deg, #A47F2E 5.82%, #F5D075 28.33%, #EAC26D 50.83%, #FEE892 73.34%, #B48B31 95.85%);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: -3px;
+            width: calc(100% + 6px);
+            background: #ffffff;
+            border: 2px solid #DDB353;
+            border-radius: 12px;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+            display: none;
+            z-index: 999;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            overflow-y: auto;
+            max-height: 200px;
+            scrollbar-width: thin;
+            scrollbar-color: #DDB353 #FFFDF7;
+        }
+
+        .custom-dropdown.open .dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-menu::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .dropdown-menu::-webkit-scrollbar-track {
+            background: #FFFDF7;
+            border-radius: 12px;
+        }
+
+        .dropdown-menu::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #A47F2E, #F5D075, #B48B31);
+            border-radius: 12px;
+        }
+
+        .dropdown-menu::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #8A6922, #DDB353, #9A7528);
+        }
+
+        .dropdown-menu li {
+            padding: 12px 16px;
+            color: #444444;
+            font-size: 15px;
+            transition: background 0.2s;
+        }
+
+        .dropdown-menu li:hover {
+            background-color: rgba(221, 179, 83, 0.15);
+            color: #A47F2E;
+        }
+
+        .custom-dropdown.week-dropdown {
+            width: auto;
+            min-width: 155px;
+            border-radius: 50px;
+            background: linear-gradient(180deg, #FFFDF7 0%, #F7ECCD 100%);
+            border: 2px solid #DDB353;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .week-dropdown .dropdown-trigger {
+            padding: 7px 42px 7px 22px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #2B1A05;
+        }
+
+        .week-dropdown::after {
+            width: 24px;
+            height: 24px;
+            right: 10px;
+            border: none;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2346230D' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") no-repeat center;
+        }
+
+        .week-dropdown.open::after {
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2346230D' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 4.86l-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z'/%3E%3C/svg%3E") no-repeat center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="custom-dropdown week-dropdown" id="weekDropdown">
+        <div class="dropdown-trigger">Week 3</div>
+        <ul class="dropdown-menu">
+            <li data-value="Week 1">Week 1</li>
+            <li data-value="Week 2">Week 2</li>
+            <li data-value="Week 3">Week 3</li>
+            <li data-value="Week 4">Week 4</li>
+            <li data-value="Week 5">Week 5</li>
+            <li data-value="Week 6">Week 6</li>
+            <li data-value="Week 7">Week 7</li>
+            <li data-value="Week 8">Week 8</li>
+            <li data-value="Week 9">Week 9</li>
+            <li data-value="Week 10">Week 10</li>
+        </ul>
+        <input type="hidden" id="weekSelect" value="Week 3">
+    </div>
+
+    <script>
+        const weekDropdown = document.getElementById("weekDropdown");
+        const weekTrigger = weekDropdown.querySelector(".dropdown-trigger");
+        const weekInput = document.getElementById("weekSelect");
+
+        weekDropdown.addEventListener("click", function (e) {
+            e.stopPropagation();
+            weekDropdown.classList.toggle("open");
+        });
+
+        weekDropdown.querySelectorAll("li[data-value]").forEach(function (item) {
+            item.addEventListener("click", function (e) {
+                e.stopPropagation();
+                weekTrigger.textContent = item.textContent;
+                weekInput.value = item.getAttribute("data-value");
+                weekDropdown.classList.remove("open");
+            });
+        });
+
+        document.addEventListener("click", function () {
+            weekDropdown.classList.remove("open");
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Data Table | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .table-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #e5e7eb;
+            flex-wrap: wrap;
+        }
+
+        .table-search {
+            position: relative;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .table-search input {
+            width: 100%;
+            padding: 9px 12px 9px 36px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f7f9fb;
+            font-size: 13px;
+            color: #212529;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .table-search input:focus {
+            border-color: #4361ee;
+            background: #ffffff;
+        }
+
+        .table-search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        .table-filter-select {
+            padding: 9px 32px 9px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #ffffff;
+            font-size: 13px;
+            color: #374151;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 16 16'%3E%3Cpath fill='%236b7280' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        .table-filter-select:focus {
+            border-color: #4361ee;
+        }
+
+        .table-count {
+            margin-left: auto;
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .table-count strong {
+            color: #212529;
+            font-weight: 700;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 640px;
+        }
+
+        .data-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .data-table thead th {
+            background: #19A6AF;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 14px;
+            text-align: left;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .data-table thead th.sortable {
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .data-table thead th.sortable:hover {
+            background: #148b93;
+        }
+
+        .sort-indicator {
+            display: inline-block;
+            margin-left: 6px;
+            font-size: 9px;
+            opacity: 0.5;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .data-table thead th.sort-asc .sort-indicator {
+            opacity: 1;
+            transform: rotate(180deg);
+        }
+
+        .data-table thead th.sort-desc .sort-indicator {
+            opacity: 1;
+        }
+
+        .data-table tbody td {
+            padding: 13px 14px;
+            font-size: 13px;
+            color: #374151;
+            border-bottom: 1px solid #f1f3f7;
+            background: #ffffff;
+            transition: background-color 0.15s ease;
+        }
+
+        .data-table tbody tr:hover td {
+            background: #fafbfc;
+        }
+
+        .data-table tbody tr.is-selected td {
+            background: rgba(67, 97, 238, 0.06);
+        }
+
+        .data-table tbody tr.is-selected:hover td {
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .cell-checkbox {
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 4px;
+            background: #ffffff;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            transition: all 0.2s ease;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .cell-checkbox:checked {
+            background: #4361ee;
+            border-color: #4361ee;
+        }
+
+        .cell-checkbox:checked::after {
+            content: "";
+            position: absolute;
+            left: 4px;
+            top: 1px;
+            width: 4px;
+            height: 8px;
+            border: solid #ffffff;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .cell-checkbox:indeterminate {
+            background: #4361ee;
+            border-color: #4361ee;
+        }
+
+        .cell-checkbox:indeterminate::after {
+            content: "";
+            position: absolute;
+            left: 3px;
+            top: 6px;
+            width: 8px;
+            height: 2px;
+            background: #ffffff;
+        }
+
+        .cell-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cell-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .cell-user-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1.2;
+        }
+
+        .cell-user-sub {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 1px;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-enrolled {
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+        }
+
+        .status-pending {
+            background: rgba(240, 173, 0, 0.15);
+            color: #8a6100;
+        }
+
+        .status-rejected {
+            background: rgba(211, 47, 47, 0.12);
+            color: #b71c1c;
+        }
+
+        .cell-points {
+            font-weight: 700;
+            color: #212529;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .cell-actions {
+            display: flex;
+            gap: 4px;
+            justify-content: flex-end;
+        }
+
+        .cell-action-btn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #6b7280;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .cell-action-btn:hover {
+            border-color: #4361ee;
+            color: #4361ee;
+            background: rgba(67, 97, 238, 0.06);
+        }
+
+        .cell-action-btn.danger:hover {
+            border-color: #d32f2f;
+            color: #d32f2f;
+            background: rgba(211, 47, 47, 0.06);
+        }
+
+        .bulk-bar {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            background: #eef2f7;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .bulk-bar.is-visible {
+            display: flex;
+        }
+
+        .bulk-count {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .bulk-actions {
+            display: flex;
+            gap: 6px;
+            margin-left: auto;
+        }
+
+        .bulk-btn {
+            padding: 6px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #374151;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .bulk-btn:hover {
+            border-color: #4361ee;
+            color: #4361ee;
+        }
+
+        .bulk-btn-danger {
+            border-color: #fecaca;
+            color: #d32f2f;
+        }
+
+        .bulk-btn-danger:hover {
+            background: #fef2f2;
+            border-color: #d32f2f;
+        }
+
+        .empty-state {
+            display: none;
+            padding: 60px 20px;
+            text-align: center;
+            color: #6b7280;
+        }
+
+        .empty-state.is-visible {
+            display: block;
+        }
+
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: #f1f3f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            opacity: 0.8;
+        }
+
+        .empty-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+
+        .empty-text {
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .skeleton-row td {
+            padding: 13px 14px;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .skeleton-bar {
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #e8ecf1 0%, #f3f5f8 50%, #e8ecf1 100%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .table-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-top: 1px solid #e5e7eb;
+            background: #fafbfc;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .footer-info {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .footer-info strong {
+            color: #212529;
+            font-weight: 700;
+        }
+
+        .footer-pagination {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .footer-page-btn {
+            min-width: 30px;
+            height: 30px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #374151;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .footer-page-btn:hover:not(:disabled) {
+            border-color: #4361ee;
+            color: #4361ee;
+        }
+
+        .footer-page-btn.is-active {
+            background: #4361ee;
+            border-color: #4361ee;
+            color: #ffffff;
+        }
+
+        .footer-page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=edit,inbox,search&display=block">
+<style>
+
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Advanced Data Table</span>
+        <div class="table-card">
+            <div class="table-toolbar">
+                <div class="table-search">
+                    <span class="table-search-icon"><span class="ms" aria-hidden="true">search</span></span>
+                    <input type="text" id="tableSearch" placeholder="Search retailer or city...">
+                </div>
+                <select class="table-filter-select" id="tableStatusFilter">
+                    <option value="all">All statuses</option>
+                    <option value="enrolled">Enrolled</option>
+                    <option value="pending">Pending</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+                <span class="table-count"><strong id="visibleCount">6</strong> of 6</span>
+            </div>
+
+            <div class="bulk-bar" id="bulkBar">
+                <span class="bulk-count" id="bulkCount">0 selected</span>
+                <div class="bulk-actions">
+                    <button class="bulk-btn">Export</button>
+                    <button class="bulk-btn">Assign</button>
+                    <button class="bulk-btn bulk-btn-danger">Delete</button>
+                </div>
+            </div>
+
+            <div class="table-scroll" id="tableScroll">
+                <table class="data-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;">
+                                <input type="checkbox" class="cell-checkbox" id="selectAllCheckbox">
+                            </th>
+                            <th class="sortable" data-sort="name">
+                                Retailer
+                                <span class="sort-indicator">▾</span>
+                            </th>
+                            <th class="sortable" data-sort="city">
+                                City
+                                <span class="sort-indicator">▾</span>
+                            </th>
+                            <th class="sortable" data-sort="status">
+                                Status
+                                <span class="sort-indicator">▾</span>
+                            </th>
+                            <th class="sortable" data-sort="points">
+                                Points
+                                <span class="sort-indicator">▾</span>
+                            </th>
+                            <th style="width: 100px; text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon"><span class="ms" aria-hidden="true">inbox</span></div>
+                    <div class="empty-title">No results found</div>
+                    <div class="empty-text">Try adjusting your search or filter to find retailers.</div>
+                </div>
+
+                <div id="skeletonLoader" style="display:none;">
+                    <table class="data-table" style="min-width:640px;">
+                        <tbody>
+                            <tr class="skeleton-row">
+                                <td><div class="skeleton-bar" style="width:16px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:140px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:80px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:70px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:40px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:60px;"></div></td>
+                            </tr>
+                            <tr class="skeleton-row">
+                                <td><div class="skeleton-bar" style="width:16px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:120px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:70px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:65px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:35px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:60px;"></div></td>
+                            </tr>
+                            <tr class="skeleton-row">
+                                <td><div class="skeleton-bar" style="width:16px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:150px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:90px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:75px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:45px;"></div></td>
+                                <td><div class="skeleton-bar" style="width:60px;"></div></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="table-footer">
+                <span class="footer-info">Showing <strong id="footerStart">1</strong>–<strong id="footerEnd">6</strong> of <strong id="footerTotal">6</strong></span>
+                <div class="footer-pagination" id="footerPagination"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Loading State</span>
+        <button style="padding:10px 18px;border:none;border-radius:8px;background:#4361ee;color:#fff;font-size:13px;font-weight:700;cursor:pointer;width:fit-content;" id="reloadBtn">Reload with Skeleton</button>
+    </div>
+
+    <script>
+        const retailers = [
+            { id: 1, name: "Shivam Kirana Store", city: "Pune", status: "enrolled", points: 120 },
+            { id: 2, name: "Mangesh General Store", city: "Mumbai", status: "enrolled", points: 85 },
+            { id: 3, name: "Sai Traders & Cold Drinks", city: "Mumbai", status: "pending", points: 0 },
+            { id: 4, name: "Patel Super Market", city: "Ahmedabad", status: "enrolled", points: 210 },
+            { id: 5, name: "Anand Provision Store", city: "Delhi", status: "rejected", points: 0 },
+            { id: 6, name: "Kohli Brothers Grocers", city: "Bengaluru", status: "pending", points: 45 }
+        ];
+
+        let filtered = [...retailers];
+        let sortKey = null;
+        let sortDir = "asc";
+        let selectedIds = new Set();
+        let currentPage = 1;
+        const pageSize = 5;
+
+        const tableBody = document.getElementById("tableBody");
+        const emptyState = document.getElementById("emptyState");
+        const skeletonLoader = document.getElementById("skeletonLoader");
+        const searchInput = document.getElementById("tableSearch");
+        const statusFilter = document.getElementById("tableStatusFilter");
+        const visibleCount = document.getElementById("visibleCount");
+        const bulkBar = document.getElementById("bulkBar");
+        const bulkCount = document.getElementById("bulkCount");
+        const selectAllCheckbox = document.getElementById("selectAllCheckbox");
+
+        function getStatusClass(status) {
+            return "status-pill status-" + status;
+        }
+
+        function getStatusLabel(status) {
+            return status.charAt(0).toUpperCase() + status.slice(1);
+        }
+
+        function getInitials(name) {
+            return name.split(" ").map(function (w) { return w.charAt(0); }).slice(0, 2).join("").toUpperCase();
+        }
+
+        function getTotalPages() {
+            return Math.max(1, Math.ceil(filtered.length / pageSize));
+        }
+
+        function getPageItems() {
+            const start = (currentPage - 1) * pageSize;
+            return filtered.slice(start, start + pageSize);
+        }
+
+        function renderTable() {
+            const items = getPageItems();
+            tableBody.innerHTML = "";
+
+            items.forEach(function (r) {
+                const tr = document.createElement("tr");
+                if (selectedIds.has(r.id)) tr.classList.add("is-selected");
+
+                tr.innerHTML =
+                    '<td><input type="checkbox" class="cell-checkbox row-checkbox" data-id="' + r.id + '"' + (selectedIds.has(r.id) ? " checked" : "") + "></td>" +
+                    '<td><div class="cell-user"><span class="cell-avatar">' + getInitials(r.name) + "</span>" +
+                    '<div><div class="cell-user-name">' + r.name + '</div><div class="cell-user-sub">RT-00' + r.id + "</div></div></div></td>" +
+                    "<td>" + r.city + "</td>" +
+                    '<td><span class="' + getStatusClass(r.status) + '">' + getStatusLabel(r.status) + "</span></td>" +
+                    '<td class="cell-points">' + r.points + "</td>" +
+                    '<td><div class="cell-actions">' +
+                    '<button class="cell-action-btn" title="Edit"><span class=ms>edit</span></button>' +
+                    '<button class="cell-action-btn danger" title="Delete">×</button>' +
+                    "</div></td>";
+
+                tableBody.appendChild(tr);
+            });
+
+            emptyState.classList.toggle("is-visible", filtered.length === 0);
+            visibleCount.textContent = filtered.length;
+
+            const total = filtered.length;
+            const start = total === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+            const end = Math.min(currentPage * pageSize, total);
+            document.getElementById("footerStart").textContent = start;
+            document.getElementById("footerEnd").textContent = end;
+            document.getElementById("footerTotal").textContent = total;
+
+            renderPagination();
+            updateBulkBar();
+            updateSelectAllCheckbox();
+            bindRowCheckboxes();
+        }
+
+        function renderPagination() {
+            const container = document.getElementById("footerPagination");
+            container.innerHTML = "";
+            const totalPages = getTotalPages();
+
+            const prevBtn = document.createElement("button");
+            prevBtn.className = "footer-page-btn";
+            prevBtn.textContent = "‹";
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.addEventListener("click", function () {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderTable();
+                }
+            });
+            container.appendChild(prevBtn);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const btn = document.createElement("button");
+                btn.className = "footer-page-btn" + (i === currentPage ? " is-active" : "");
+                btn.textContent = i;
+                btn.addEventListener("click", function () {
+                    currentPage = i;
+                    renderTable();
+                });
+                container.appendChild(btn);
+            }
+
+            const nextBtn = document.createElement("button");
+            nextBtn.className = "footer-page-btn";
+            nextBtn.textContent = "›";
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.addEventListener("click", function () {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderTable();
+                }
+            });
+            container.appendChild(nextBtn);
+        }
+
+        function bindRowCheckboxes() {
+            document.querySelectorAll(".row-checkbox").forEach(function (cb) {
+                cb.addEventListener("change", function () {
+                    const id = Number(cb.dataset.id);
+                    if (cb.checked) {
+                        selectedIds.add(id);
+                        cb.closest("tr").classList.add("is-selected");
+                    } else {
+                        selectedIds.delete(id);
+                        cb.closest("tr").classList.remove("is-selected");
+                    }
+                    updateBulkBar();
+                    updateSelectAllCheckbox();
+                });
+            });
+        }
+
+        function updateBulkBar() {
+            const count = selectedIds.size;
+            bulkBar.classList.toggle("is-visible", count > 0);
+            bulkCount.textContent = count + " selected";
+        }
+
+        function updateSelectAllCheckbox() {
+            const items = getPageItems();
+            const checkedCount = items.filter(function (r) { return selectedIds.has(r.id); }).length;
+            if (items.length === 0 || checkedCount === 0) {
+                selectAllCheckbox.checked = false;
+                selectAllCheckbox.indeterminate = false;
+            } else if (checkedCount === items.length) {
+                selectAllCheckbox.checked = true;
+                selectAllCheckbox.indeterminate = false;
+            } else {
+                selectAllCheckbox.checked = false;
+                selectAllCheckbox.indeterminate = true;
+            }
+        }
+
+        function applyFilters() {
+            const query = searchInput.value.trim().toLowerCase();
+            const status = statusFilter.value;
+
+            filtered = retailers.filter(function (r) {
+                const matchQuery = r.name.toLowerCase().includes(query) || r.city.toLowerCase().includes(query);
+                const matchStatus = status === "all" || r.status === status;
+                return matchQuery && matchStatus;
+            });
+
+            if (sortKey) {
+                filtered.sort(function (a, b) {
+                    let av = a[sortKey];
+                    let bv = b[sortKey];
+                    if (typeof av === "string") av = av.toLowerCase();
+                    if (typeof bv === "string") bv = bv.toLowerCase();
+                    if (av < bv) return sortDir === "asc" ? -1 : 1;
+                    if (av > bv) return sortDir === "asc" ? 1 : -1;
+                    return 0;
+                });
+            }
+
+            currentPage = 1;
+            renderTable();
+        }
+
+        searchInput.addEventListener("input", applyFilters);
+        statusFilter.addEventListener("change", applyFilters);
+
+        document.querySelectorAll(".data-table thead th.sortable").forEach(function (th) {
+            th.addEventListener("click", function () {
+                const key = th.dataset.sort;
+                if (sortKey === key) {
+                    sortDir = sortDir === "asc" ? "desc" : "asc";
+                } else {
+                    sortKey = key;
+                    sortDir = "asc";
+                }
+                document.querySelectorAll(".data-table thead th.sortable").forEach(function (other) {
+                    other.classList.remove("sort-asc", "sort-desc");
+                });
+                th.classList.add(sortDir === "asc" ? "sort-asc" : "sort-desc");
+                applyFilters();
+            });
+        });
+
+        selectAllCheckbox.addEventListener("change", function () {
+            const items = getPageItems();
+            if (selectAllCheckbox.checked) {
+                items.forEach(function (r) { selectedIds.add(r.id); });
+            } else {
+                items.forEach(function (r) { selectedIds.delete(r.id); });
+            }
+            renderTable();
+        });
+
+        document.getElementById("reloadBtn").addEventListener("click", function () {
+            skeletonLoader.style.display = "block";
+            document.getElementById("dataTable").style.display = "none";
+            document.getElementById("emptyState").classList.remove("is-visible");
+
+            setTimeout(function () {
+                skeletonLoader.style.display = "none";
+                document.getElementById("dataTable").style.display = "";
+                renderTable();
+            }, 1500);
+        });
+
+        applyFilters();
+    </script>
+</body>
+</html>

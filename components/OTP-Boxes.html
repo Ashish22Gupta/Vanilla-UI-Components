@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Input | Component</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #f4f6f9;
+        }
+
+        .otp-container {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .otp-box {
+            width: 60px;
+            height: 60px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            border-radius: 12px;
+            border: 2px solid #4cc9f0;
+            background: #fff;
+            color: #0f2c59;
+            transition: all 0.2s ease;
+        }
+
+        .otp-box:focus {
+            outline: none;
+            border-color: #4361ee;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.15);
+        }
+
+        .otp-box.is-filled {
+            border-color: #4bb543;
+        }
+
+        @media (max-width: 400px) {
+            .otp-box {
+                width: 52px;
+                height: 52px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="otp-container" id="otpContainer">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="OTP digit 1">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="OTP digit 2">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="OTP digit 3">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-box" aria-label="OTP digit 4">
+    </div>
+
+    <script>
+        const otpBoxes = document.querySelectorAll(".otp-box");
+
+        otpBoxes.forEach((box, index) => {
+            box.addEventListener("input", function () {
+                this.value = this.value.replace(/[^0-9]/g, "");
+
+                this.classList.toggle("is-filled", this.value.length === 1);
+
+                if (this.value.length === 1 && index < otpBoxes.length - 1) {
+                    otpBoxes[index + 1].focus();
+                }
+            });
+
+            box.addEventListener("keydown", function (e) {
+                if (e.key === "Backspace" && this.value === "" && index > 0) {
+                    otpBoxes[index - 1].focus();
+                }
+            });
+
+            box.addEventListener("paste", function (e) {
+                e.preventDefault();
+                const data = e.clipboardData
+                    .getData("text")
+                    .replace(/[^0-9]/g, "")
+                    .slice(0, 4);
+
+                data.split("").forEach((char, i) => {
+                    if (otpBoxes[i]) {
+                        otpBoxes[i].value = char;
+                        otpBoxes[i].classList.add("is-filled");
+                    }
+                });
+
+                const next = Math.min(data.length, otpBoxes.length - 1);
+                otpBoxes[next].focus();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Interactions | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .kanban {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            scrollbar-width: thin;
+        }
+
+        .kanban-col {
+            min-width: 220px;
+            background: #eef2f7;
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .kanban-col.is-drop-target {
+            background: rgba(67, 97, 238, 0.12);
+            outline: 2px dashed #4361ee;
+            outline-offset: -4px;
+        }
+
+        .kanban-col-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 6px;
+            margin-bottom: 2px;
+        }
+
+        .kanban-col-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .kanban-col-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .kanban-count {
+            background: #ffffff;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #6b7280;
+        }
+
+        .kanban-card {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 10px 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            cursor: grab;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .kanban-card:active {
+            cursor: grabbing;
+        }
+
+        .kanban-card.is-dragging {
+            opacity: 0.4;
+            transform: rotate(2deg);
+        }
+
+        .kanban-card-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1.35;
+        }
+
+        .kanban-card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kanban-card-tag {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .kanban-tag-blue {
+            background: rgba(67, 97, 238, 0.12);
+            color: #2940a0;
+        }
+
+        .kanban-tag-green {
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+        }
+
+        .kanban-tag-orange {
+            background: rgba(240, 173, 0, 0.15);
+            color: #8a6100;
+        }
+
+        .kanban-card-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .kanban-hint {
+            font-size: 11px;
+            color: #6b7280;
+            text-align: center;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .sortable-list {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .sortable-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f3f7;
+            background: #ffffff;
+            cursor: grab;
+            transition: background-color 0.15s ease, transform 0.15s ease;
+            user-select: none;
+        }
+
+        .sortable-item:last-child {
+            border-bottom: none;
+        }
+
+        .sortable-item:active {
+            cursor: grabbing;
+        }
+
+        .sortable-item.is-dragging {
+            opacity: 0.4;
+            background: #fafbfc;
+        }
+
+        .sortable-item.is-drop-above {
+            box-shadow: inset 0 2px 0 #4361ee;
+        }
+
+        .sortable-item.is-drop-below {
+            box-shadow: inset 0 -2px 0 #4361ee;
+        }
+
+        .drag-handle {
+            color: #cbd5e1;
+            font-size: 14px;
+            flex-shrink: 0;
+            cursor: grab;
+            letter-spacing: -3px;
+        }
+
+        .sortable-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f1f3f7;
+            color: #6b7280;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sortable-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sortable-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .sortable-sub {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 1px;
+        }
+
+        .zoomable-image {
+            position: relative;
+            width: 100%;
+            height: 240px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: zoom-in;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 32px;
+            font-weight: 700;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .zoomable-image:hover {
+            transform: scale(1.02);
+        }
+
+        .zoomable-image::before {
+            content: "search";font-family:'Material Symbols Outlined';font-feature-settings:'liga';
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            color: #212529;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            cursor: zoom-out;
+        }
+
+        .lightbox.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .lightbox-image {
+            max-width: 90%;
+            max-height: 85%;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 42px;
+            font-weight: 700;
+            padding: 60px;
+            min-width: 280px;
+            min-height: 200px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .lightbox.is-open .lightbox-image {
+            transform: scale(1);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .swipe-card-wrapper {
+            position: relative;
+            width: 100%;
+            height: 260px;
+            perspective: 1000px;
+        }
+
+        .swipe-card {
+            position: absolute;
+            inset: 0;
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .swipe-card:active {
+            cursor: grabbing;
+        }
+
+        .swipe-card.swiping {
+            transition: none;
+        }
+
+        .swipe-card-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .swipe-card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 6px;
+        }
+
+        .swipe-card-text {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            max-width: 300px;
+        }
+
+        .swipe-actions {
+            display: flex;
+            gap: 20px;
+        }
+
+        .swipe-action {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+            transition: transform 0.15s ease;
+        }
+
+        .swipe-action:hover {
+            transform: scale(1.08);
+        }
+
+        .swipe-reject {
+            background: #ffffff;
+            color: #d32f2f;
+            border: 2px solid #fecaca;
+        }
+
+        .swipe-accept {
+            background: linear-gradient(135deg, #4bb543, #2e7d32);
+            color: #ffffff;
+        }
+
+        .swipe-indicator {
+            position: absolute;
+            top: 20px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            pointer-events: none;
+        }
+
+        .swipe-indicator-accept {
+            right: 20px;
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+            border: 2px solid #4bb543;
+        }
+
+        .swipe-indicator-reject {
+            left: 20px;
+            background: rgba(211, 47, 47, 0.1);
+            color: #b71c1c;
+            border: 2px solid #d32f2f;
+        }
+
+        .swipe-stack-count {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            font-weight: 700;
+            color: #6b7280;
+            background: #f1f3f7;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .pin-input {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .pin-cell {
+            width: 44px;
+            height: 52px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #212529;
+            background: #ffffff;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .pin-cell:focus {
+            border-color: #4361ee;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.12);
+        }
+
+        .pin-cell.is-filled {
+            border-color: #4bb543;
+        }
+
+        .hold-button {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 56px;
+            border-radius: 999px;
+            background: #f1f3f7;
+            border: 1.5px solid #e5e7eb;
+            overflow: hidden;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .hold-button:hover {
+            border-color: #d32f2f;
+        }
+
+        .hold-button-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 0%;
+            background: linear-gradient(90deg, #ff6b6b, #d32f2f);
+            transition: width 0.1s linear;
+            border-radius: 999px;
+        }
+
+        .hold-button-label {
+            position: relative;
+            z-index: 2;
+            font-size: 14px;
+            font-weight: 700;
+            color: #374151;
+            letter-spacing: 0.5px;
+            transition: color 0.2s ease;
+        }
+
+        .hold-button.is-holding .hold-button-label {
+            color: #ffffff;
+        }
+
+        .hold-button.is-complete {
+            background: #d32f2f;
+            border-color: #d32f2f;
+        }
+
+        .hold-button.is-complete .hold-button-label {
+            color: #ffffff;
+        }
+
+        .hold-hint {
+            font-size: 11px;
+            color: #6b7280;
+            text-align: center;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .scrub-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .scrub-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1.5px solid #e5e7eb;
+            background: #ffffff;
+            color: #4361ee;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .scrub-btn:hover {
+            background: #4361ee;
+            color: #ffffff;
+            border-color: #4361ee;
+        }
+
+        .scrub-btn:active {
+            transform: scale(0.92);
+        }
+
+        .scrub-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #212529;
+            font-variant-numeric: tabular-nums;
+            min-width: 80px;
+            text-align: center;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=check,close,landscape,person,search&display=block">
+<style>
+
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Kanban Board (Drag &amp; Drop)</span>
+        <div class="kanban" id="kanban">
+            <div class="kanban-col" data-status="todo">
+                <div class="kanban-col-header">
+                    <span class="kanban-col-title">
+                        <span class="kanban-col-dot" style="background:#6b7280;"></span>
+                        To Do
+                    </span>
+                    <span class="kanban-count">3</span>
+                </div>
+                <div class="kanban-card" draggable="true">
+                    <div class="kanban-card-title">Design dashboard layout</div>
+                    <div class="kanban-card-meta">
+                        <span class="kanban-card-tag kanban-tag-blue">Design</span>
+                        <span class="kanban-card-avatar">RK</span>
+                    </div>
+                </div>
+                <div class="kanban-card" draggable="true">
+                    <div class="kanban-card-title">Write API docs</div>
+                    <div class="kanban-card-meta">
+                        <span class="kanban-card-tag kanban-tag-orange">Docs</span>
+                        <span class="kanban-card-avatar">AM</span>
+                    </div>
+                </div>
+                <div class="kanban-card" draggable="true">
+                    <div class="kanban-card-title">Setup analytics tracking</div>
+                    <div class="kanban-card-meta">
+                        <span class="kanban-card-tag kanban-tag-blue">Dev</span>
+                        <span class="kanban-card-avatar">SP</span>
+                    </div>
+                </div>
+            </div>
+            <div class="kanban-col" data-status="progress">
+                <div class="kanban-col-header">
+                    <span class="kanban-col-title">
+                        <span class="kanban-col-dot" style="background:#f0ad00;"></span>
+                        In Progress
+                    </span>
+                    <span class="kanban-count">2</span>
+                </div>
+                <div class="kanban-card" draggable="true">
+                    <div class="kanban-card-title">Build QR scanner component</div>
+                    <div class="kanban-card-meta">
+                        <span class="kanban-card-tag kanban-tag-green">Feature</span>
+                        <span class="kanban-card-avatar">DK</span>
+                    </div>
+                </div>
+                <div class="kanban-card" draggable="true">
+                    <div class="kanban-card-title">Mobile responsive fixes</div>
+                    <div class="kanban-card-meta">
+                        <span class="kanban-card-tag kanban-tag-blue">Design</span>
+                        <span class="kanban-card-avatar">RK</span>
+                    </div>
+                </div>
+            </div>
+            <div class="kanban-col" data-status="done">
+                <div class="kanban-col-header">
+                    <span class="kanban-col-title">
+                        <span class="kanban-col-dot" style="background:#4bb543;"></span>
+                        Done
+                    </span>
+                    <span class="kanban-count">1</span>
+                </div>
+                <div class="kanban-card" draggable="true">
+                    <div class="kanban-card-title">User authentication</div>
+                    <div class="kanban-card-meta">
+                        <span class="kanban-card-tag kanban-tag-green">Feature</span>
+                        <span class="kanban-card-avatar">AM</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="kanban-hint">Drag cards between columns</div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Sortable List</span>
+        <div class="sortable-list" id="sortableList">
+            <div class="sortable-item" draggable="true">
+                <span class="drag-handle">⋮⋮</span>
+                <span class="sortable-num">1</span>
+                <div class="sortable-content">
+                    <div class="sortable-title">Profile setup</div>
+                    <div class="sortable-sub">Add your personal details</div>
+                </div>
+            </div>
+            <div class="sortable-item" draggable="true">
+                <span class="drag-handle">⋮⋮</span>
+                <span class="sortable-num">2</span>
+                <div class="sortable-content">
+                    <div class="sortable-title">KYC verification</div>
+                    <div class="sortable-sub">Upload PAN and Aadhaar</div>
+                </div>
+            </div>
+            <div class="sortable-item" draggable="true">
+                <span class="drag-handle">⋮⋮</span>
+                <span class="sortable-num">3</span>
+                <div class="sortable-content">
+                    <div class="sortable-title">Outlet enrollment</div>
+                    <div class="sortable-sub">Register your outlets</div>
+                </div>
+            </div>
+            <div class="sortable-item" draggable="true">
+                <span class="drag-handle">⋮⋮</span>
+                <span class="sortable-num">4</span>
+                <div class="sortable-content">
+                    <div class="sortable-title">Link bank account</div>
+                    <div class="sortable-sub">For direct payouts</div>
+                </div>
+            </div>
+        </div>
+        <div class="kanban-hint">Drag to reorder priorities</div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Image with Lightbox</span>
+        <div class="zoomable-image" id="zoomableImage"><span class="ms" aria-hidden="true">landscape</span></div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Swipe Card (Tinder-style)</span>
+        <div class="swipe-card-wrapper">
+            <div class="swipe-card" id="swipeCard">
+                <div class="swipe-indicator swipe-indicator-accept">Accept</div>
+                <div class="swipe-indicator swipe-indicator-reject">Reject</div>
+                <div class="swipe-card-icon"><span class="ms" aria-hidden="true">person</span></div>
+                <div class="swipe-card-title">New outlet enrollment</div>
+                <div class="swipe-card-text">
+                    Shivam Kirana Store · Pune<br>
+                    Submitted by Reetik Kumar
+                </div>
+                <div class="swipe-actions">
+                    <button class="swipe-action swipe-reject" id="swipeReject" title="Reject"><span class="ms" aria-hidden="true">close</span></button>
+                    <button class="swipe-action swipe-accept" id="swipeAccept" title="Accept"><span class="ms" aria-hidden="true">check</span></button>
+                </div>
+            </div>
+            <div class="swipe-stack-count" id="swipeStackCount">3 pending</div>
+        </div>
+        <div class="kanban-hint">Drag card left to reject, right to accept</div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">PIN Input</span>
+        <div class="pin-input" id="pinInput">
+            <input type="text" class="pin-cell" maxlength="1" inputmode="numeric">
+            <input type="text" class="pin-cell" maxlength="1" inputmode="numeric">
+            <input type="text" class="pin-cell" maxlength="1" inputmode="numeric">
+            <input type="text" class="pin-cell" maxlength="1" inputmode="numeric">
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Hold to Confirm</span>
+        <div class="hold-button" id="holdButton">
+            <div class="hold-button-fill" id="holdFill"></div>
+            <span class="hold-button-label" id="holdLabel">Hold to Delete Account</span>
+        </div>
+        <div class="hold-hint">Press and hold for 1.5 seconds</div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Scrub Number Stepper</span>
+        <div class="scrub-number">
+            <button class="scrub-btn" id="scrubMinus">−</button>
+            <div class="scrub-value" id="scrubValue">1</div>
+            <button class="scrub-btn" id="scrubPlus">+</button>
+        </div>
+    </div>
+
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lightboxClose">×</button>
+        <div class="lightbox-image"><span class="ms" aria-hidden="true">landscape</span></div>
+    </div>
+
+    <script>
+        const kanban = document.getElementById("kanban");
+        let draggedCard = null;
+
+        document.querySelectorAll(".kanban-card").forEach(function (card) {
+            card.addEventListener("dragstart", function () {
+                draggedCard = card;
+                card.classList.add("is-dragging");
+            });
+            card.addEventListener("dragend", function () {
+                card.classList.remove("is-dragging");
+                draggedCard = null;
+                document.querySelectorAll(".kanban-col").forEach(function (c) {
+                    c.classList.remove("is-drop-target");
+                });
+                updateKanbanCounts();
+            });
+        });
+
+        document.querySelectorAll(".kanban-col").forEach(function (col) {
+            col.addEventListener("dragover", function (e) {
+                e.preventDefault();
+                col.classList.add("is-drop-target");
+            });
+            col.addEventListener("dragleave", function () {
+                col.classList.remove("is-drop-target");
+            });
+            col.addEventListener("drop", function (e) {
+                e.preventDefault();
+                col.classList.remove("is-drop-target");
+                if (draggedCard) {
+                    col.appendChild(draggedCard);
+                }
+            });
+        });
+
+        function updateKanbanCounts() {
+            document.querySelectorAll(".kanban-col").forEach(function (col) {
+                const count = col.querySelectorAll(".kanban-card").length;
+                col.querySelector(".kanban-count").textContent = count;
+            });
+        }
+
+        const sortableList = document.getElementById("sortableList");
+        let draggedItem = null;
+
+        document.querySelectorAll(".sortable-item").forEach(function (item) {
+            item.addEventListener("dragstart", function () {
+                draggedItem = item;
+                item.classList.add("is-dragging");
+            });
+            item.addEventListener("dragend", function () {
+                item.classList.remove("is-dragging");
+                document.querySelectorAll(".sortable-item").forEach(function (i) {
+                    i.classList.remove("is-drop-above", "is-drop-below");
+                });
+                draggedItem = null;
+                updateSortableNumbers();
+            });
+            item.addEventListener("dragover", function (e) {
+                e.preventDefault();
+                if (!draggedItem || item === draggedItem) return;
+                const rect = item.getBoundingClientRect();
+                const midpoint = rect.top + rect.height / 2;
+                item.classList.remove("is-drop-above", "is-drop-below");
+                if (e.clientY < midpoint) {
+                    item.classList.add("is-drop-above");
+                } else {
+                    item.classList.add("is-drop-below");
+                }
+            });
+            item.addEventListener("dragleave", function () {
+                item.classList.remove("is-drop-above", "is-drop-below");
+            });
+            item.addEventListener("drop", function (e) {
+                e.preventDefault();
+                if (!draggedItem || item === draggedItem) return;
+                const rect = item.getBoundingClientRect();
+                const midpoint = rect.top + rect.height / 2;
+                if (e.clientY < midpoint) {
+                    sortableList.insertBefore(draggedItem, item);
+                } else {
+                    sortableList.insertBefore(draggedItem, item.nextSibling);
+                }
+                item.classList.remove("is-drop-above", "is-drop-below");
+            });
+        });
+
+        function updateSortableNumbers() {
+            document.querySelectorAll(".sortable-item").forEach(function (item, i) {
+                item.querySelector(".sortable-num").textContent = i + 1;
+            });
+        }
+
+        const zoomableImage = document.getElementById("zoomableImage");
+        const lightbox = document.getElementById("lightbox");
+        const lightboxClose = document.getElementById("lightboxClose");
+
+        zoomableImage.addEventListener("click", function () {
+            lightbox.classList.add("is-open");
+            document.body.style.overflow = "hidden";
+        });
+
+        function closeLightbox() {
+            lightbox.classList.remove("is-open");
+            document.body.style.overflow = "";
+        }
+
+        lightbox.addEventListener("click", function (e) {
+            if (e.target === lightbox || e.target === lightboxClose) {
+                closeLightbox();
+            }
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") closeLightbox();
+        });
+
+        const swipeCard = document.getElementById("swipeCard");
+        const swipeStackCount = document.getElementById("swipeStackCount");
+        const swipeAccept = document.getElementById("swipeAccept");
+        const swipeReject = document.getElementById("swipeReject");
+        const indicatorAccept = swipeCard.querySelector(".swipe-indicator-accept");
+        const indicatorReject = swipeCard.querySelector(".swipe-indicator-reject");
+
+        let startX = 0;
+        let currentX = 0;
+        let isDragging = false;
+        let cardCount = 3;
+
+        function startDrag(e) {
+            if (e.target.closest(".swipe-action")) return;
+            isDragging = true;
+            startX = e.type.includes("touch") ? e.touches[0].clientX : e.clientX;
+            swipeCard.classList.add("swiping");
+        }
+
+        function moveDrag(e) {
+            if (!isDragging) return;
+            const clientX = e.type.includes("touch") ? e.touches[0].clientX : e.clientX;
+            currentX = clientX - startX;
+            const rotation = currentX * 0.08;
+            swipeCard.style.transform = "translateX(" + currentX + "px) rotate(" + rotation + "deg)";
+
+            if (currentX > 40) {
+                indicatorAccept.style.opacity = Math.min(currentX / 100, 1);
+                indicatorReject.style.opacity = 0;
+            } else if (currentX < -40) {
+                indicatorReject.style.opacity = Math.min(Math.abs(currentX) / 100, 1);
+                indicatorAccept.style.opacity = 0;
+            } else {
+                indicatorAccept.style.opacity = 0;
+                indicatorReject.style.opacity = 0;
+            }
+        }
+
+        function endDrag() {
+            if (!isDragging) return;
+            isDragging = false;
+            swipeCard.classList.remove("swiping");
+
+            if (currentX > 100) {
+                swipeCard.style.transform = "translateX(600px) rotate(30deg)";
+                swipeCard.style.opacity = "0";
+                cardCount--;
+                updateSwipeStack();
+                setTimeout(resetCard, 400);
+            } else if (currentX < -100) {
+                swipeCard.style.transform = "translateX(-600px) rotate(-30deg)";
+                swipeCard.style.opacity = "0";
+                cardCount--;
+                updateSwipeStack();
+                setTimeout(resetCard, 400);
+            } else {
+                swipeCard.style.transform = "";
+                indicatorAccept.style.opacity = 0;
+                indicatorReject.style.opacity = 0;
+            }
+            currentX = 0;
+        }
+
+        function resetCard() {
+            if (cardCount <= 0) {
+                swipeCard.querySelector(".swipe-card-title").textContent = "All caught up!";
+                swipeCard.querySelector(".swipe-card-text").textContent = "No more pending enrollments.";
+                swipeCard.querySelector(".swipe-actions").style.display = "none";
+                swipeCard.style.transform = "";
+                swipeCard.style.opacity = "1";
+                return;
+            }
+            swipeCard.style.transform = "";
+            swipeCard.style.opacity = "1";
+            indicatorAccept.style.opacity = 0;
+            indicatorReject.style.opacity = 0;
+        }
+
+        function updateSwipeStack() {
+            swipeStackCount.textContent = Math.max(0, cardCount) + " pending";
+        }
+
+        swipeCard.addEventListener("mousedown", startDrag);
+        document.addEventListener("mousemove", moveDrag);
+        document.addEventListener("mouseup", endDrag);
+
+        swipeCard.addEventListener("touchstart", startDrag, { passive: true });
+        document.addEventListener("touchmove", moveDrag, { passive: true });
+        document.addEventListener("touchend", endDrag);
+
+        swipeAccept.addEventListener("click", function () {
+            currentX = 200;
+            isDragging = true;
+            swipeCard.classList.add("swiping");
+            endDrag();
+        });
+
+        swipeReject.addEventListener("click", function () {
+            currentX = -200;
+            isDragging = true;
+            swipeCard.classList.add("swiping");
+            endDrag();
+        });
+
+        const pinCells = document.querySelectorAll(".pin-cell");
+
+        pinCells.forEach(function (cell, index) {
+            cell.addEventListener("input", function () {
+                this.value = this.value.replace(/\D/g, "").slice(0, 1);
+                this.classList.toggle("is-filled", this.value.length === 1);
+                if (this.value.length === 1 && index < pinCells.length - 1) {
+                    pinCells[index + 1].focus();
+                }
+            });
+
+            cell.addEventListener("keydown", function (e) {
+                if (e.key === "Backspace" && this.value === "" && index > 0) {
+                    pinCells[index - 1].focus();
+                }
+            });
+        });
+
+        const holdButton = document.getElementById("holdButton");
+        const holdFill = document.getElementById("holdFill");
+        const holdLabel = document.getElementById("holdLabel");
+
+        let holdTimer = null;
+        let holdStart = 0;
+        let holdAnimation = null;
+        const HOLD_DURATION = 1500;
+
+        function startHold(e) {
+            if (holdButton.classList.contains("is-complete")) return;
+            e.preventDefault();
+            holdStart = Date.now();
+            holdButton.classList.add("is-holding");
+
+            holdAnimation = setInterval(function () {
+                const elapsed = Date.now() - holdStart;
+                const pct = Math.min((elapsed / HOLD_DURATION) * 100, 100);
+                holdFill.style.width = pct + "%";
+
+                if (elapsed >= HOLD_DURATION) {
+                    completeHold();
+                }
+            }, 30);
+        }
+
+        function stopHold() {
+            if (holdButton.classList.contains("is-complete")) return;
+            clearInterval(holdAnimation);
+            holdFill.style.width = "0%";
+            holdButton.classList.remove("is-holding");
+        }
+
+        function completeHold() {
+            clearInterval(holdAnimation);
+            holdButton.classList.remove("is-holding");
+            holdButton.classList.add("is-complete");
+            holdLabel.innerHTML = "<span class=ms>check</span> Deleted";
+            holdFill.style.width = "100%";
+        }
+
+        holdButton.addEventListener("mousedown", startHold);
+        holdButton.addEventListener("mouseup", stopHold);
+        holdButton.addEventListener("mouseleave", stopHold);
+        holdButton.addEventListener("touchstart", startHold, { passive: false });
+        holdButton.addEventListener("touchend", stopHold);
+
+        const scrubValue = document.getElementById("scrubValue");
+        const scrubMinus = document.getElementById("scrubMinus");
+        const scrubPlus = document.getElementById("scrubPlus");
+        let scrubNum = 1;
+
+        function updateScrub() {
+            scrubValue.textContent = scrubNum;
+        }
+
+        scrubMinus.addEventListener("click", function () {
+            if (scrubNum > 0) {
+                scrubNum--;
+                updateScrub();
+            }
+        });
+
+        scrubPlus.addEventListener("click", function () {
+            if (scrubNum < 99) {
+                scrubNum++;
+                updateScrub();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings &amp; Preferences | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .settings-section {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .settings-group-head {
+            padding: 10px 16px;
+            background: #fafbfc;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .settings-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f3f7;
+            transition: background-color 0.15s ease;
+        }
+
+        .settings-row:last-child {
+            border-bottom: none;
+        }
+
+        .settings-row.is-clickable {
+            cursor: pointer;
+        }
+
+        .settings-row.is-clickable:hover {
+            background: #fafbfc;
+        }
+
+        .settings-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .settings-icon-blue {
+            background: rgba(67, 97, 238, 0.12);
+            color: #4361ee;
+        }
+
+        .settings-icon-green {
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+        }
+
+        .settings-icon-orange {
+            background: rgba(240, 173, 0, 0.15);
+            color: #8a6100;
+        }
+
+        .settings-icon-red {
+            background: rgba(211, 47, 47, 0.12);
+            color: #d32f2f;
+        }
+
+        .settings-icon-purple {
+            background: rgba(118, 75, 162, 0.15);
+            color: #764ba2;
+        }
+
+        .settings-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .settings-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .settings-sub {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 1px;
+            line-height: 1.4;
+        }
+
+        .settings-value {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 600;
+            margin-right: 4px;
+            flex-shrink: 0;
+        }
+
+        .settings-arrow {
+            font-size: 14px;
+            color: #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        .settings-toggle {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .settings-toggle input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .settings-toggle-track {
+            width: 40px;
+            height: 22px;
+            border-radius: 999px;
+            background: #cbd5e1;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.25s ease;
+            display: block;
+        }
+
+        .settings-toggle-track::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            transition: transform 0.25s ease;
+        }
+
+        .settings-toggle input:checked + .settings-toggle-track {
+            background: #4361ee;
+        }
+
+        .settings-toggle input:checked + .settings-toggle-track::after {
+            transform: translateX(18px);
+        }
+
+        .settings-radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 14px 16px;
+        }
+
+        .settings-radio-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #374151;
+        }
+
+        .settings-radio-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .settings-radio-mark {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.15s ease;
+        }
+
+        .settings-radio-mark::after {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4361ee;
+            transform: scale(0);
+            transition: transform 0.15s ease;
+        }
+
+        .settings-radio-option input:checked + .settings-radio-mark {
+            border-color: #4361ee;
+        }
+
+        .settings-radio-option input:checked + .settings-radio-mark::after {
+            transform: scale(1);
+        }
+
+        .theme-picker {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 14px 16px;
+        }
+
+        .theme-swatch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 6px;
+            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .theme-swatch:hover {
+            border-color: #cbd5e1;
+        }
+
+        .theme-swatch.is-active {
+            border-color: #4361ee;
+            background: rgba(67, 97, 238, 0.04);
+        }
+
+        .theme-preview {
+            width: 100%;
+            height: 34px;
+            border-radius: 6px;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .theme-preview-light {
+            background: linear-gradient(135deg, #ffffff, #f1f3f7);
+        }
+
+        .theme-preview-dark {
+            background: linear-gradient(135deg, #1f2937, #111827);
+        }
+
+        .theme-preview-auto {
+            background: linear-gradient(135deg, #ffffff 0%, #ffffff 50%, #1f2937 50%, #111827 100%);
+        }
+
+        .theme-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #374151;
+        }
+
+        .language-picker {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .language-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .language-option:hover {
+            background: #f1f5f9;
+        }
+
+        .language-option.is-selected {
+            background: rgba(67, 97, 238, 0.06);
+        }
+
+        .language-flag {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .language-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .language-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .language-native {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 1px;
+        }
+
+        .language-check {
+            font-size: 14px;
+            color: #4361ee;
+            font-weight: 700;
+            opacity: 0;
+    }
+
+        .language-option.is-selected .language-check {
+            opacity: 1;
+        }
+
+        .notif-preferences {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .notif-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .notif-row:last-child {
+            border-bottom: none;
+        }
+
+        .notif-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notif-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .notif-desc {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 1px;
+            line-height: 1.4;
+        }
+
+        .notif-channel-row {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .notif-channel {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            border: 1.5px solid #e5e7eb;
+            background: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: #9ca3af;
+            transition: all 0.15s ease;
+        }
+
+        .notif-channel:hover {
+            border-color: #cbd5e1;
+        }
+
+        .notif-channel.is-active {
+            border-color: #4361ee;
+            background: rgba(67, 97, 238, 0.08);
+            color: #4361ee;
+        }
+
+        .danger-zone {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1.5px solid rgba(211, 47, 47, 0.3);
+            box-shadow: 0 2px 10px rgba(211, 47, 47, 0.05);
+            overflow: hidden;
+        }
+
+        .danger-zone-head {
+            padding: 12px 16px;
+            background: rgba(211, 47, 47, 0.06);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #b71c1c;
+            border-bottom: 1px solid rgba(211, 47, 47, 0.15);
+        }
+
+        .danger-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f3f7;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .danger-row:last-child {
+            border-bottom: none;
+        }
+
+        .danger-row:hover {
+            background: rgba(211, 47, 47, 0.03);
+        }
+
+        .danger-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: rgba(211, 47, 47, 0.1);
+            color: #d32f2f;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .danger-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #d32f2f;
+        }
+
+        .danger-sub {
+            font-size: 11px;
+            color: #b71c1c;
+            margin-top: 1px;
+        }
+
+        .danger-arrow {
+            font-size: 14px;
+            color: #fca5a5;
+            margin-left: auto;
+        }
+
+        .session-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .session-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .session-row:last-child {
+            border-bottom: none;
+        }
+
+        .session-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #f1f3f7;
+            color: #6b7280;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .session-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .session-device {
+            font-size: 12px;
+            font-weight: 700;
+            color: #212529;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .session-current {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 3px;
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .session-meta {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 1px;
+        }
+
+        .session-revoke {
+            padding: 4px 10px;
+            border: none;
+            border-radius: 4px;
+            background: transparent;
+            color: #d32f2f;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .session-revoke:hover {
+            background: rgba(211, 47, 47, 0.08);
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=account_balance,bar_chart,block,chat,check,delete,laptop_mac,location_on,lock,mail,person,smartphone,sync,visibility,warning&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Settings Group</span>
+        <div class="settings-section">
+            <div class="settings-group-head">Account</div>
+            <div class="settings-row is-clickable">
+                <div class="settings-icon settings-icon-blue"><span class="ms" aria-hidden="true">person</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Personal Information</div>
+                    <div class="settings-sub">Name, email, mobile number</div>
+                </div>
+                <span class="settings-arrow">›</span>
+            </div>
+            <div class="settings-row is-clickable">
+                <div class="settings-icon settings-icon-green"><span class="ms" aria-hidden="true">lock</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Password &amp; Security</div>
+                    <div class="settings-sub">Password, 2FA, recovery options</div>
+                </div>
+                <span class="settings-arrow">›</span>
+            </div>
+            <div class="settings-row is-clickable">
+                <div class="settings-icon settings-icon-orange"><span class="ms" aria-hidden="true">account_balance</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Bank Account</div>
+                    <div class="settings-sub">For payout deposits</div>
+                </div>
+                <span class="settings-value">HDFC ...7841</span>
+                <span class="settings-arrow">›</span>
+            </div>
+            <div class="settings-row is-clickable">
+                <div class="settings-icon settings-icon-purple"><span class="ms" aria-hidden="true">location_on</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Default Address</div>
+                    <div class="settings-sub">Shipping &amp; billing</div>
+                </div>
+                <span class="settings-arrow">›</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Theme Picker</span>
+        <div class="settings-section">
+            <div class="settings-group-head">Appearance</div>
+            <div class="theme-picker" id="themePicker">
+                <div class="theme-swatch" data-theme="light">
+                    <div class="theme-preview theme-preview-light"></div>
+                    <span class="theme-label">Light</span>
+                </div>
+                <div class="theme-swatch" data-theme="dark">
+                    <div class="theme-preview theme-preview-dark"></div>
+                    <span class="theme-label">Dark</span>
+                </div>
+                <div class="theme-swatch is-active" data-theme="auto">
+                    <div class="theme-preview theme-preview-auto"></div>
+                    <span class="theme-label">Auto</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Language Picker</span>
+        <div class="settings-section">
+            <div class="settings-group-head">Language</div>
+            <div class="language-picker" id="languagePicker">
+                <div class="language-option is-selected">
+                    <span class="language-flag">GB</span>
+                    <div class="language-info">
+                        <div class="language-name">English</div>
+                        <div class="language-native">English (India)</div>
+                    </div>
+                    <span class="language-check"><span class="ms" aria-hidden="true">check</span></span>
+                </div>
+                <div class="language-option">
+                    <span class="language-flag">IN</span>
+                    <div class="language-info">
+                        <div class="language-name">हिन्दी</div>
+                        <div class="language-native">Hindi</div>
+                    </div>
+                    <span class="language-check"><span class="ms" aria-hidden="true">check</span></span>
+                </div>
+                <div class="language-option">
+                    <span class="language-flag">IN</span>
+                    <div class="language-info">
+                        <div class="language-name">मराठी</div>
+                        <div class="language-native">Marathi</div>
+                    </div>
+                    <span class="language-check"><span class="ms" aria-hidden="true">check</span></span>
+                </div>
+                <div class="language-option">
+                    <span class="language-flag">IN</span>
+                    <div class="language-info">
+                        <div class="language-name">தமிழ்</div>
+                        <div class="language-native">Tamil</div>
+                    </div>
+                    <span class="language-check"><span class="ms" aria-hidden="true">check</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Notification Preferences</span>
+        <div class="settings-section">
+            <div class="settings-group-head">Notifications</div>
+            <div class="notif-preferences" id="notifPrefs">
+                <div class="notif-row">
+                    <div class="notif-info">
+                        <div class="notif-title">Campaign Updates</div>
+                        <div class="notif-desc">New challenges, target changes, and offers</div>
+                    </div>
+                    <div class="notif-channel-row">
+                        <button class="notif-channel is-active" title="Push"><span class="ms" aria-hidden="true">smartphone</span></button>
+                        <button class="notif-channel is-active" title="SMS"><span class="ms" aria-hidden="true">chat</span></button>
+                        <button class="notif-channel" title="Email"><span class="ms" aria-hidden="true">mail</span></button>
+                    </div>
+                </div>
+                <div class="notif-row">
+                    <div class="notif-info">
+                        <div class="notif-title">Reward Redemptions</div>
+                        <div class="notif-desc">Voucher credits and verification status</div>
+                    </div>
+                    <div class="notif-channel-row">
+                        <button class="notif-channel is-active" title="Push"><span class="ms" aria-hidden="true">smartphone</span></button>
+                        <button class="notif-channel is-active" title="SMS"><span class="ms" aria-hidden="true">chat</span></button>
+                        <button class="notif-channel is-active" title="Email"><span class="ms" aria-hidden="true">mail</span></button>
+                    </div>
+                </div>
+                <div class="notif-row">
+                    <div class="notif-info">
+                        <div class="notif-title">Security Alerts</div>
+                        <div class="notif-desc">Login attempts, password changes</div>
+                    </div>
+                    <div class="notif-channel-row">
+                        <button class="notif-channel is-active" title="Push"><span class="ms" aria-hidden="true">smartphone</span></button>
+                        <button class="notif-channel is-active" title="SMS"><span class="ms" aria-hidden="true">chat</span></button>
+                        <button class="notif-channel is-active" title="Email"><span class="ms" aria-hidden="true">mail</span></button>
+                    </div>
+                </div>
+                <div class="notif-row">
+                    <div class="notif-info">
+                        <div class="notif-title">Marketing</div>
+                        <div class="notif-desc">Promotions, seasonal offers, partner deals</div>
+                    </div>
+                    <div class="notif-channel-row">
+                        <button class="notif-channel" title="Push"><span class="ms" aria-hidden="true">smartphone</span></button>
+                        <button class="notif-channel" title="SMS"><span class="ms" aria-hidden="true">chat</span></button>
+                        <button class="notif-channel is-active" title="Email"><span class="ms" aria-hidden="true">mail</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Privacy Settings</span>
+        <div class="settings-section">
+            <div class="settings-group-head">Privacy</div>
+            <div class="settings-row">
+                <div class="settings-icon settings-icon-blue"><span class="ms" aria-hidden="true">visibility</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Profile Visibility</div>
+                    <div class="settings-sub">Show my name on the leaderboard</div>
+                </div>
+                <label class="settings-toggle">
+                    <input type="checkbox" checked>
+                    <span class="settings-toggle-track"></span>
+                </label>
+            </div>
+            <div class="settings-row">
+                <div class="settings-icon settings-icon-green"><span class="ms" aria-hidden="true">location_on</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Share Location Data</div>
+                    <div class="settings-sub">Help improve outlet verification</div>
+                </div>
+                <label class="settings-toggle">
+                    <input type="checkbox" checked>
+                    <span class="settings-toggle-track"></span>
+                </label>
+            </div>
+            <div class="settings-row">
+                <div class="settings-icon settings-icon-orange"><span class="ms" aria-hidden="true">bar_chart</span></div>
+                <div class="settings-content">
+                    <div class="settings-label">Usage Analytics</div>
+                    <div class="settings-sub">Send anonymous crash reports</div>
+                </div>
+                <label class="settings-toggle">
+                    <input type="checkbox">
+                    <span class="settings-toggle-track"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Active Sessions</span>
+        <div class="settings-section">
+            <div class="settings-group-head">Sessions</div>
+            <div class="session-list">
+                <div class="session-row">
+                    <div class="session-icon"><span class="ms" aria-hidden="true">laptop_mac</span></div>
+                    <div class="session-info">
+                        <div class="session-device">
+                            Chrome on Windows
+                            <span class="session-current">Current</span>
+                        </div>
+                        <div class="session-meta">Mumbai, India · Active now</div>
+                    </div>
+                </div>
+                <div class="session-row">
+                    <div class="session-icon"><span class="ms" aria-hidden="true">smartphone</span></div>
+                    <div class="session-info">
+                        <div class="session-device">Safari on iPhone</div>
+                        <div class="session-meta">Mumbai, India · 2 hours ago</div>
+                    </div>
+                    <button class="session-revoke">Revoke</button>
+                </div>
+                <div class="session-row">
+                    <div class="session-icon"><span class="ms" aria-hidden="true">laptop_mac</span></div>
+                    <div class="session-info">
+                        <div class="session-device">Firefox on macOS</div>
+                        <div class="session-meta">Delhi, India · 3 days ago</div>
+                    </div>
+                    <button class="session-revoke">Revoke</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Danger Zone</span>
+        <div class="danger-zone">
+            <div class="danger-zone-head"><span class="ms" aria-hidden="true">warning</span> Danger Zone</div>
+            <div class="danger-row">
+                <div class="danger-icon"><span class="ms" aria-hidden="true">sync</span></div>
+                <div>
+                    <div class="danger-label">Reset All Settings</div>
+                    <div class="danger-sub">Restore defaults for all preferences</div>
+                </div>
+                <span class="danger-arrow">›</span>
+            </div>
+            <div class="danger-row">
+                <div class="danger-icon"><span class="ms" aria-hidden="true">delete</span></div>
+                <div>
+                    <div class="danger-label">Clear Cache &amp; Data</div>
+                    <div class="danger-sub">Delete downloaded files and local data</div>
+                </div>
+                <span class="danger-arrow">›</span>
+            </div>
+            <div class="danger-row">
+                <div class="danger-icon"><span class="ms" aria-hidden="true">block</span></div>
+                <div>
+                    <div class="danger-label">Delete Account</div>
+                    <div class="danger-sub">Permanently remove your account and data</div>
+                </div>
+                <span class="danger-arrow">›</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll("#themePicker .theme-swatch").forEach(function (swatch) {
+            swatch.addEventListener("click", function () {
+                document.querySelectorAll("#themePicker .theme-swatch").forEach(function (s) {
+                    s.classList.remove("is-active");
+                });
+                swatch.classList.add("is-active");
+            });
+        });
+
+        document.querySelectorAll("#languagePicker .language-option").forEach(function (option) {
+            option.addEventListener("click", function () {
+                document.querySelectorAll("#languagePicker .language-option").forEach(function (o) {
+                    o.classList.remove("is-selected");
+                });
+                option.classList.add("is-selected");
+            });
+        });
+
+        document.querySelectorAll(".notif-channel").forEach(function (channel) {
+            channel.addEventListener("click", function () {
+                channel.classList.toggle("is-active");
+            });
+        });
+
+        document.querySelectorAll(".settings-toggle input").forEach(function (input) {
+            input.addEventListener("change", function () {
+                console.log("Setting toggled:", input.checked);
+            });
+        });
+
+        document.querySelectorAll(".session-revoke").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                const row = btn.closest(".session-row");
+                row.style.transition = "opacity 0.2s ease, transform 0.2s ease";
+                row.style.opacity = "0";
+                row.style.transform = "translateX(10px)";
+                setTimeout(function () {
+                    row.remove();
+                }, 200);
+            });
+        });
+
+        document.querySelectorAll(".danger-row").forEach(function (row) {
+            row.addEventListener("click", function () {
+                const label = row.querySelector(".danger-label").textContent;
+                if (confirm("Are you sure? " + label + " cannot be undone.")) {
+                    row.style.transition = "background-color 0.3s ease";
+                    row.style.background = "rgba(211, 47, 47, 0.1)";
+                    setTimeout(function () {
+                        row.style.background = "";
+                    }, 600);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

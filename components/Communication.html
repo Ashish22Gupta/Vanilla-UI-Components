@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .chat {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 480px;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f3f7;
+            background: #ffffff;
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .chat-online-dot {
+            position: absolute;
+            bottom: 1px;
+            right: 1px;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #4bb543;
+            border: 2px solid #ffffff;
+        }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .chat-status {
+            font-size: 11px;
+            color: #4bb543;
+            font-weight: 600;
+            margin-top: 1px;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .chat-action-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            color: #6b7280;
+            font-size: 15px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease;
+        }
+
+        .chat-action-btn:hover {
+            background: #f1f3f7;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #f7f9fb;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-date-divider {
+            text-align: center;
+            margin: 6px 0;
+        }
+
+        .chat-date-divider span {
+            display: inline-block;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .chat-bubble {
+            max-width: 78%;
+            padding: 10px 14px;
+            font-size: 13px;
+            line-height: 1.45;
+            border-radius: 16px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .chat-bubble-incoming {
+            align-self: flex-start;
+            background: #ffffff;
+            color: #212529;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .chat-bubble-outgoing {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 1px 3px rgba(67, 97, 238, 0.25);
+        }
+
+        .chat-time {
+            display: block;
+            font-size: 10px;
+            margin-top: 3px;
+            opacity: 0.65;
+            text-align: right;
+        }
+
+        .chat-bubble-outgoing .chat-time {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .chat-typing {
+            align-self: flex-start;
+            background: #ffffff;
+            border-bottom-left-radius: 4px;
+            padding: 12px 16px;
+            display: inline-flex;
+            gap: 3px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .chat-typing span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            animation: typing 1.4s ease-in-out infinite;
+        }
+
+        .chat-typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .chat-typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+            30% {
+                transform: translateY(-4px);
+                opacity: 1;
+            }
+        }
+
+        .chat-input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: #ffffff;
+            border-top: 1px solid #f1f3f7;
+        }
+
+        .chat-input-wrap {
+            flex: 1;
+            position: relative;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 10px 42px 10px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 22px;
+            background: #f7f9fb;
+            font-size: 13px;
+            color: #212529;
+            outline: none;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #4361ee;
+            background: #ffffff;
+        }
+
+        .chat-attach {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 26px;
+            height: 26px;
+            border: none;
+            background: transparent;
+            color: #6b7280;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-send {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: filter 0.15s ease, transform 0.1s ease;
+        }
+
+        .chat-send:hover {
+            filter: brightness(1.05);
+        }
+
+        .chat-send:active {
+            transform: scale(0.95);
+        }
+
+        .message-card {
+            display: flex;
+            gap: 12px;
+            padding: 14px 16px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            position: relative;
+            transition: background-color 0.15s ease;
+        }
+
+        .message-card.is-unread {
+            background: rgba(67, 97, 238, 0.04);
+        }
+
+        .message-card.is-unread::before {
+            content: "";
+            position: absolute;
+            left: 6px;
+            top: 22px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4361ee;
+        }
+
+        .message-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f0ad00, #d32f2f);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .message-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 3px;
+        }
+
+        .message-sender {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #9ca3af;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .message-preview {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .message-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 9px;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .notification-item {
+            display: flex;
+            gap: 12px;
+            padding: 14px 16px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            align-items: flex-start;
+        }
+
+        .notification-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .notification-icon-green {
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+        }
+
+        .notification-icon-blue {
+            background: rgba(67, 97, 238, 0.12);
+            color: #4361ee;
+        }
+
+        .notification-icon-orange {
+            background: rgba(240, 173, 0, 0.15);
+            color: #8a6100;
+        }
+
+        .notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1.35;
+        }
+
+        .notification-text {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.45;
+            margin-top: 2px;
+        }
+
+        .notification-time {
+            font-size: 11px;
+            color: #9ca3af;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .email-template {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .email-head {
+            padding: 14px 18px;
+            border-bottom: 1px solid #f1f3f7;
+            background: #fafbfc;
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .email-head-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .email-head-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .email-head-label {
+            min-width: 40px;
+            color: #9ca3af;
+        }
+
+        .email-head-value {
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .email-body {
+            padding: 24px 22px;
+        }
+
+        .email-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .email-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1.3;
+            margin-bottom: 10px;
+        }
+
+        .email-text {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #4b5563;
+            margin-bottom: 14px;
+        }
+
+        .email-cta {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            margin-bottom: 16px;
+        }
+
+        .email-divider {
+            height: 1px;
+            background: #f1f3f7;
+            margin: 18px 0;
+        }
+
+        .email-footer {
+            font-size: 11px;
+            color: #9ca3af;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .sms-bubble {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            padding: 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .sms-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f3f7;
+            margin-bottom: 12px;
+        }
+
+        .sms-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #f1f3f7;
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sms-sender {
+            flex: 1;
+        }
+
+        .sms-sender-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .sms-sender-num {
+            font-size: 10px;
+            color: #9ca3af;
+            font-weight: 600;
+            margin-top: 1px;
+        }
+
+        .sms-body {
+            padding: 14px 16px;
+            background: #f7f9fb;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #212529;
+        }
+
+        .sms-body strong {
+            font-weight: 700;
+        }
+
+        .sms-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 10px;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+
+        .inbox-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+        }
+
+        .inbox-row:hover {
+            background: #fafbfc;
+            border-color: #cbd5e1;
+        }
+
+        .inbox-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            background: #f1f3f7;
+            color: #6b7280;
+        }
+
+        .inbox-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .inbox-subject {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .inbox-snippet {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .inbox-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .inbox-date {
+            font-size: 11px;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+
+        .inbox-badge {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4361ee;
+            margin-top: 4px;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=attach_file,call,celebration,check,mail,target,timer&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Chat Interface</span>
+        <div class="chat">
+            <div class="chat-header">
+                <div class="chat-avatar">
+                    SK
+                    <span class="chat-online-dot"></span>
+                </div>
+                <div class="chat-info">
+                    <div class="chat-name">Support Team</div>
+                    <div class="chat-status">Online · typically replies in 2 min</div>
+                </div>
+                <div class="chat-actions">
+                    <button class="chat-action-btn" title="Call"><span class="ms" aria-hidden="true">call</span></button>
+                    <button class="chat-action-btn" title="More">⋮</button>
+                </div>
+            </div>
+
+            <div class="chat-body" id="chatBody">
+                <div class="chat-date-divider"><span>Today</span></div>
+
+                <div class="chat-bubble chat-bubble-incoming">
+                    Hi Reetik! How can I help you today?
+                    <span class="chat-time">10:42 AM</span>
+                </div>
+
+                <div class="chat-bubble chat-bubble-outgoing">
+                    Hi, I haven't received my Amazon voucher yet. It's been 3 days.
+                    <span class="chat-time">10:43 AM</span>
+                </div>
+
+                <div class="chat-bubble chat-bubble-incoming">
+                    I'm sorry to hear that. Let me check your account real quick.
+                    <span class="chat-time">10:43 AM</span>
+                </div>
+
+                <div class="chat-bubble chat-bubble-incoming">
+                    I can see your voucher was credited on Oct 25. It should be visible in the My Winnings section. Can you check and let me know?
+                    <span class="chat-time">10:45 AM</span>
+                </div>
+
+                <div class="chat-bubble chat-bubble-outgoing">
+                    Found it! Thanks for the quick help.
+                    <span class="chat-time">10:46 AM</span>
+                </div>
+
+                <div class="chat-typing" id="chatTyping">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="chat-input-row">
+                <div class="chat-input-wrap">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Type a message...">
+                    <button class="chat-attach" title="Attach"><span class="ms" aria-hidden="true">attach_file</span></button>
+                </div>
+                <button class="chat-send" id="chatSend" title="Send">↑</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Inbox List</span>
+        <div class="message-card is-unread">
+            <div class="message-avatar">SK</div>
+            <div class="message-content">
+                <div class="message-top">
+                    <span class="message-sender">Support Team</span>
+                    <span class="message-time">10:45 AM</span>
+                </div>
+                <div class="message-preview">
+                    I can see your voucher was credited on Oct 25. It should be visible in the My Winnings section.
+                </div>
+                <span class="message-count">2</span>
+            </div>
+        </div>
+
+        <div class="message-card is-unread">
+            <div class="message-avatar" style="background:linear-gradient(135deg,#4bb543,#2e7d32);">AM</div>
+            <div class="message-content">
+                <div class="message-top">
+                    <span class="message-sender">Anita Mehta</span>
+                    <span class="message-time">9:20 AM</span>
+                </div>
+                <div class="message-preview">
+                    Hey, did you see the new weekly challenge? We should team up and try to get that top spot.
+                </div>
+                <span class="message-count">1</span>
+            </div>
+        </div>
+
+        <div class="message-card">
+            <div class="message-avatar" style="background:linear-gradient(135deg,#764ba2,#3a0ca3);">RK</div>
+            <div class="message-content">
+                <div class="message-top">
+                    <span class="message-sender">Rajesh Khanna</span>
+                    <span class="message-time">Yesterday</span>
+                </div>
+                <div class="message-preview">
+                    Thanks for the referral link! Just signed up 3 outlets from my side.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Notification Items</span>
+
+        <div class="notification-item">
+            <div class="notification-icon notification-icon-green"><span class="ms" aria-hidden="true">check</span></div>
+            <div class="notification-content">
+                <div class="notification-title">Voucher credited</div>
+                <div class="notification-text">Your Amazon Pay voucher of ₹100 has been added to your wallet.</div>
+                <div class="notification-time">2 hours ago</div>
+            </div>
+        </div>
+
+        <div class="notification-item">
+            <div class="notification-icon notification-icon-blue"><span class="ms" aria-hidden="true">target</span></div>
+            <div class="notification-content">
+                <div class="notification-title">Weekly challenge live</div>
+                <div class="notification-text">Earn up to 500 bonus points by enrolling 3 outlets this week.</div>
+                <div class="notification-time">5 hours ago</div>
+            </div>
+        </div>
+
+        <div class="notification-item">
+            <div class="notification-icon notification-icon-orange"><span class="ms" aria-hidden="true">timer</span></div>
+            <div class="notification-content">
+                <div class="notification-title">Bill verification in progress</div>
+                <div class="notification-text">We're reviewing your recent bill upload. This usually takes 24 hours.</div>
+                <div class="notification-time">Yesterday</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Email Template</span>
+        <div class="email-template">
+            <div class="email-head">
+                <div class="email-head-row">
+                    <span class="email-head-label">From:</span>
+                    <span class="email-head-value">noreply@campaign.example.com</span>
+                </div>
+                <div class="email-head-row">
+                    <span class="email-head-label">Subject:</span>
+                    <span class="email-head-value">You won a ₹100 Amazon Voucher!</span>
+                </div>
+            </div>
+            <div class="email-body">
+                <span class="email-badge"><span class="ms" aria-hidden="true">celebration</span> CONGRATULATIONS</span>
+                <div class="email-title">Your voucher is waiting for you</div>
+                <div class="email-text">
+                    Hi Reetik, you've successfully completed this week's challenge and won an Amazon Pay voucher worth ₹100. Click the button below to claim it.
+                </div>
+                <a href="#" class="email-cta">Claim My Voucher</a>
+                <div class="email-text" style="font-size:12px;color:#9ca3af;margin-bottom:0;">
+                    This voucher is valid for 30 days. Redeem it before <strong style="color:#212529;">28 October 2026</strong>.
+                </div>
+                <div class="email-divider"></div>
+                <div class="email-footer">
+                    You're receiving this because you participated in the campaign.<br>
+                    © 2026 Your Company · All rights reserved.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">SMS Message</span>
+        <div class="sms-bubble">
+            <div class="sms-header">
+                <div class="sms-avatar">A</div>
+                <div class="sms-sender">
+                    <div class="sms-sender-name">AMAZONPAY</div>
+                    <div class="sms-sender-num">+91 98765 43210</div>
+                </div>
+            </div>
+            <div class="sms-body">
+                Your <strong>₹100 Amazon Pay voucher</strong> has been credited to your campaign wallet. Valid till 28-Oct-2026. Redeem at app.example.com
+            </div>
+            <div class="sms-meta">
+                <span>Delivered · 10:42 AM</span>
+                <span>1 / 1</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Compact Inbox Row</span>
+        <div class="inbox-row">
+            <div class="inbox-icon"><span class="ms" aria-hidden="true">mail</span></div>
+            <div class="inbox-content">
+                <div class="inbox-subject">Welcome to the rewards program!</div>
+                <div class="inbox-snippet">Get started by enrolling your first outlet and earning points</div>
+            </div>
+            <div class="inbox-right">
+                <div class="inbox-date">Oct 20</div>
+                <div class="inbox-badge"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatInput = document.getElementById("chatInput");
+        const chatSend = document.getElementById("chatSend");
+        const chatBody = document.getElementById("chatBody");
+        const chatTyping = document.getElementById("chatTyping");
+
+        function getCurrentTime() {
+            const now = new Date();
+            let hours = now.getHours();
+            const mins = String(now.getMinutes()).padStart(2, "0");
+            const ampm = hours >= 12 ? "PM" : "AM";
+            hours = hours % 12 || 12;
+            return hours + ":" + mins + " " + ampm;
+        }
+
+        function sendMessage() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            const bubble = document.createElement("div");
+            bubble.className = "chat-bubble chat-bubble-outgoing";
+            bubble.innerHTML = text + '<span class="chat-time">' + getCurrentTime() + "</span>";
+            chatBody.insertBefore(bubble, chatTyping);
+
+            chatInput.value = "";
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        chatSend.addEventListener("click", sendMessage);
+
+        chatInput.addEventListener("keypress", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

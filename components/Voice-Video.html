@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice &amp; Video | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .voice-recorder {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            padding: 24px;
+            text-align: center;
+        }
+
+        .voice-wave {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 3px;
+            height: 60px;
+            margin-bottom: 20px;
+        }
+
+        .voice-wave-bar {
+            width: 4px;
+            background: linear-gradient(180deg, #4cc9f0, #4361ee);
+            border-radius: 2px;
+            transition: height 0.1s ease;
+            min-height: 6px;
+        }
+
+        .voice-timer {
+            font-size: 28px;
+            font-weight: 700;
+            color: #212529;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 6px;
+        }
+
+        .voice-status {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .voice-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .voice-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .voice-btn:active {
+            transform: scale(0.95);
+        }
+
+        .voice-record {
+            background: linear-gradient(135deg, #ff6b6b, #d32f2f);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(211, 47, 47, 0.35);
+        }
+
+        .voice-record.is-recording {
+            animation: pulseRecord 1.4s ease-in-out infinite;
+        }
+
+        @keyframes pulseRecord {
+            0%, 100% {
+                box-shadow: 0 6px 18px rgba(211, 47, 47, 0.35), 0 0 0 0 rgba(211, 47, 47, 0.4);
+            }
+            50% {
+                box-shadow: 0 6px 18px rgba(211, 47, 47, 0.35), 0 0 0 12px rgba(211, 47, 47, 0);
+            }
+        }
+
+        .voice-stop {
+            background: #f1f3f7;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+        }
+
+        .voice-send {
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(67, 97, 238, 0.35);
+        }
+
+        .voice-playback {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #f7f9fb;
+            border-radius: 10px;
+            margin-top: 16px;
+        }
+
+        .voice-playback.is-visible {
+            display: flex;
+        }
+
+        .voice-play-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .voice-playback-wave {
+            flex: 1;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .voice-playback-bar {
+            flex: 1;
+            background: #cbd5e1;
+            border-radius: 2px;
+            min-height: 4px;
+            transition: background-color 0.2s ease;
+        }
+
+        .voice-playback-bar.is-played {
+            background: #4361ee;
+        }
+
+        .voice-playback-time {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+
+        .video-call {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1f2937, #111827);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px;
+        }
+
+        .video-call-main {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-call-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 32px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.15), 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .video-call-main::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.08) 0%, transparent 40%);
+        }
+
+        .video-call-pip {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 80px;
+            height: 110px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4bb543, #2e7d32);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            z-index: 3;
+        }
+
+        .video-call-top {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .video-call-name-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .video-call-live {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4bb543;
+            animation: pulseLive 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulseLive {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        .video-call-controls {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .video-call-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-size: 18px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s ease;
+        }
+
+        .video-call-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .video-call-btn.is-muted {
+            background: rgba(211, 47, 47, 0.7);
+        }
+
+        .video-call-btn.is-muted:hover {
+            background: rgba(211, 47, 47, 0.9);
+        }
+
+        .video-call-end {
+            background: rgba(211, 47, 47, 0.9);
+        }
+
+        .video-call-end:hover {
+            background: #d32f2f;
+        }
+
+        .voice-message {
+            display: flex;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #ffffff;
+            border-radius: 14px;
+            border-top-left-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            max-width: 280px;
+            align-items: center;
+        }
+
+        .voice-message-play {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .voice-message-wave {
+            flex: 1;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .voice-message-bar {
+            flex: 1;
+            background: #cbd5e1;
+            border-radius: 2px;
+            transition: background-color 0.2s ease;
+        }
+
+        .voice-message-bar.is-played {
+            background: #4361ee;
+        }
+
+        .voice-message-duration {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 700;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .video-thumb {
+            position: relative;
+            width: 100%;
+            height: 160px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+        }
+
+        .video-thumb-play {
+            position: absolute;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-left: 3px;
+            backdrop-filter: blur(4px);
+            transition: transform 0.2s ease;
+        }
+
+        .video-thumb:hover .video-thumb-play {
+            transform: scale(1.1);
+        }
+
+        .video-thumb-duration {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            padding: 3px 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #ffffff;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .audio-waveform {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            padding: 20px;
+        }
+
+        .audio-waveform-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #6b7280;
+            margin-bottom: 14px;
+        }
+
+        .audio-waveform-label strong {
+            color: #212529;
+        }
+
+        .audio-waveform-canvas {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            height: 80px;
+            margin-bottom: 14px;
+        }
+
+        .audio-bar {
+            flex: 1;
+            background: #e5e7eb;
+            border-radius: 2px;
+            min-height: 4px;
+            transition: background-color 0.15s ease;
+            cursor: pointer;
+        }
+
+        .audio-bar:hover {
+            background: #cbd5e1;
+        }
+
+        .audio-bar.is-played {
+            background: linear-gradient(180deg, #4cc9f0, #4361ee);
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .audio-play-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: none;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: filter 0.15s ease;
+        }
+
+        .audio-play-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .audio-time {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .audio-volume {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .audio-volume-icon {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .audio-volume-slider {
+            width: 60px;
+            height: 4px;
+            border-radius: 2px;
+            background: #e5e7eb;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .audio-volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4361ee;
+            cursor: pointer;
+        }
+
+        .audio-volume-slider::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4361ee;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=check,close,mic,movie,pause,photo_camera,play_arrow,videocam,volume_off,volume_up&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Voice Recorder</span>
+        <div class="voice-recorder">
+            <div class="voice-wave" id="voiceWave"></div>
+            <div class="voice-timer" id="voiceTimer">00:00</div>
+            <div class="voice-status" id="voiceStatus">Tap to start recording</div>
+
+            <div class="voice-controls">
+                <button class="voice-btn voice-record" id="voiceRecordBtn"><span class="ms" aria-hidden="true">mic</span></button>
+                <button class="voice-btn voice-stop" id="voiceStopBtn" style="display:none;">■</button>
+                <button class="voice-btn voice-send" id="voiceSendBtn" style="display:none;">↑</button>
+            </div>
+
+            <div class="voice-playback" id="voicePlayback">
+                <button class="voice-play-btn" id="voicePlayBtn"><span class="ms" aria-hidden="true">play_arrow</span></button>
+                <div class="voice-playback-wave" id="voicePlaybackWave"></div>
+                <span class="voice-playback-time" id="voicePlaybackTime">00:00</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Voice Message Bubble</span>
+        <div class="voice-message">
+            <button class="voice-message-play" id="voiceMsgPlay"><span class="ms" aria-hidden="true">play_arrow</span></button>
+            <div class="voice-message-wave" id="voiceMsgWave"></div>
+            <span class="voice-message-duration" id="voiceMsgTime">0:08</span>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Video Call Screen</span>
+        <div class="video-call">
+            <div class="video-call-main">
+                <div class="video-call-avatar">AM</div>
+            </div>
+
+            <div class="video-call-pip">You</div>
+
+            <div class="video-call-top">
+                <div class="video-call-name-badge">
+                    <span class="video-call-live"></span>
+                    Anita Mehta · 02:34
+                </div>
+            </div>
+
+            <div class="video-call-controls">
+                <button class="video-call-btn" id="videoMuteBtn" title="Mute"><span class="ms" aria-hidden="true">mic</span></button>
+                <button class="video-call-btn" id="videoCamBtn" title="Camera"><span class="ms" aria-hidden="true">videocam</span></button>
+                <button class="video-call-btn" id="videoSpeakerBtn" title="Speaker"><span class="ms" aria-hidden="true">volume_up</span></button>
+                <button class="video-call-btn video-call-end" id="videoEndBtn" title="End call"><span class="ms" aria-hidden="true">close</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Video Thumbnail</span>
+        <div class="video-thumb">
+            <span class="ms" aria-hidden="true">movie</span>
+            <div class="video-thumb-play"><span class="ms" aria-hidden="true">play_arrow</span></div>
+            <div class="video-thumb-duration">3:24</div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Audio Waveform Player</span>
+        <div class="audio-waveform">
+            <div class="audio-waveform-label">
+                <strong>Campaign Jingle</strong>
+                <span>3:42</span>
+            </div>
+
+            <div class="audio-waveform-canvas" id="audioWaveform"></div>
+
+            <div class="audio-controls">
+                <button class="audio-play-btn" id="audioPlayBtn"><span class="ms" aria-hidden="true">play_arrow</span></button>
+                <span class="audio-time" id="audioCurrentTime">0:00</span>
+                <div class="audio-volume">
+                    <span class="audio-volume-icon"><span class="ms" aria-hidden="true">volume_up</span></span>
+                    <input type="range" class="audio-volume-slider" min="0" max="100" value="70">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const voiceWave = document.getElementById("voiceWave");
+        const voiceTimer = document.getElementById("voiceTimer");
+        const voiceStatus = document.getElementById("voiceStatus");
+        const voiceRecordBtn = document.getElementById("voiceRecordBtn");
+        const voiceStopBtn = document.getElementById("voiceStopBtn");
+        const voiceSendBtn = document.getElementById("voiceSendBtn");
+        const voicePlayback = document.getElementById("voicePlayback");
+        const voicePlaybackWave = document.getElementById("voicePlaybackWave");
+        const voicePlayBtn = document.getElementById("voicePlayBtn");
+
+        for (let i = 0; i < 32; i++) {
+            const bar = document.createElement("div");
+            bar.className = "voice-wave-bar";
+            bar.style.height = "6px";
+            voiceWave.appendChild(bar);
+        }
+
+        const waveBars = voiceWave.querySelectorAll(".voice-wave-bar");
+        let isRecording = false;
+        let recordingSeconds = 0;
+        let recordingInterval = null;
+        let waveInterval = null;
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, "0");
+            const s = String(sec % 60).padStart(2, "0");
+            return m + ":" + s;
+        }
+
+        function startRecording() {
+            isRecording = true;
+            recordingSeconds = 0;
+            voiceRecordBtn.classList.add("is-recording");
+            voiceStatus.textContent = "Recording... tap the stop button when done";
+            voiceStopBtn.style.display = "inline-flex";
+            voiceSendBtn.style.display = "none";
+            voiceRecordBtn.style.display = "none";
+            voicePlayback.classList.remove("is-visible");
+
+            recordingInterval = setInterval(function () {
+                recordingSeconds++;
+                voiceTimer.textContent = formatTime(recordingSeconds);
+            }, 1000);
+
+            waveInterval = setInterval(function () {
+                waveBars.forEach(function (bar) {
+                    bar.style.height = (6 + Math.random() * 45) + "px";
+                });
+            }, 120);
+        }
+
+        function stopRecording() {
+            isRecording = false;
+            clearInterval(recordingInterval);
+            clearInterval(waveInterval);
+            voiceRecordBtn.classList.remove("is-recording");
+            voiceStatus.textContent = "Recording saved · Send or discard";
+            voiceStopBtn.style.display = "none";
+            voiceSendBtn.style.display = "inline-flex";
+            voiceRecordBtn.style.display = "inline-flex";
+
+            waveBars.forEach(function (bar) {
+                bar.style.height = (6 + Math.random() * 30) + "px";
+            });
+
+            voicePlayback.classList.add("is-visible");
+            voicePlaybackTime.textContent = formatTime(recordingSeconds);
+            renderPlaybackWave();
+        }
+
+        function resetRecording() {
+            voiceStatus.textContent = "Tap to start recording";
+            voiceTimer.textContent = "00:00";
+            voicePlayback.classList.remove("is-visible");
+            voiceSendBtn.style.display = "none";
+            voiceRecordBtn.style.display = "inline-flex";
+            waveBars.forEach(function (bar) {
+                bar.style.height = "6px";
+            });
+        }
+
+        function renderPlaybackWave() {
+            voicePlaybackWave.innerHTML = "";
+            const barCount = 24;
+            for (let i = 0; i < barCount; i++) {
+                const bar = document.createElement("div");
+                bar.className = "voice-playback-bar";
+                bar.style.height = (4 + Math.random() * 22) + "px";
+                voicePlaybackWave.appendChild(bar);
+            }
+        }
+
+        voiceRecordBtn.addEventListener("click", startRecording);
+        voiceStopBtn.addEventListener("click", stopRecording);
+        voiceSendBtn.addEventListener("click", function () {
+            voiceStatus.innerHTML = "<span class=ms>check</span> Voice message sent";
+            setTimeout(resetRecording, 1000);
+        });
+
+        const voicePlaybackTime = document.getElementById("voicePlaybackTime");
+        let playbackPlaying = false;
+        let playbackPos = 0;
+
+        voicePlayBtn.addEventListener("click", function () {
+            playbackPlaying = !playbackPlaying;
+            voicePlayBtn.innerHTML = playbackPlaying ? "<span class=ms>pause</span>" : "<span class=ms>play_arrow</span>";
+            const bars = voicePlaybackWave.querySelectorAll(".voice-playback-bar");
+
+            if (playbackPlaying) {
+                const interval = setInterval(function () {
+                    if (!playbackPlaying) {
+                        clearInterval(interval);
+                        return;
+                    }
+                    playbackPos++;
+                    voicePlaybackTime.textContent = formatTime(playbackPos);
+                    const idx = Math.floor((playbackPos / Math.max(recordingSeconds, 1)) * bars.length);
+                    bars.forEach(function (b, i) {
+                        b.classList.toggle("is-played", i < idx);
+                    });
+                    if (playbackPos >= recordingSeconds) {
+                        clearInterval(interval);
+                        playbackPlaying = false;
+                        voicePlayBtn.innerHTML = "<span class=ms>play_arrow</span>";
+                        playbackPos = 0;
+                        bars.forEach(function (b) { b.classList.remove("is-played"); });
+                        voicePlaybackTime.textContent = formatTime(recordingSeconds);
+                    }
+                }, 1000);
+            }
+        });
+
+        const voiceMsgWave = document.getElementById("voiceMsgWave");
+        const voiceMsgTime = document.getElementById("voiceMsgTime");
+        const voiceMsgPlay = document.getElementById("voiceMsgPlay");
+
+        for (let i = 0; i < 20; i++) {
+            const bar = document.createElement("div");
+            bar.className = "voice-message-bar";
+            bar.style.height = (4 + Math.random() * 16) + "px";
+            voiceMsgWave.appendChild(bar);
+        }
+
+        let msgPlaying = false;
+        let msgPos = 0;
+        const msgDuration = 8;
+
+        voiceMsgPlay.addEventListener("click", function () {
+            msgPlaying = !msgPlaying;
+            voiceMsgPlay.innerHTML = msgPlaying ? "<span class=ms>pause</span>" : "<span class=ms>play_arrow</span>";
+            const bars = voiceMsgWave.querySelectorAll(".voice-message-bar");
+
+            if (msgPlaying) {
+                const interval = setInterval(function () {
+                    if (!msgPlaying) {
+                        clearInterval(interval);
+                        return;
+                    }
+                    msgPos++;
+                    voiceMsgTime.textContent = "0:" + String(Math.max(0, msgDuration - msgPos)).padStart(2, "0");
+                    const idx = Math.floor((msgPos / msgDuration) * bars.length);
+                    bars.forEach(function (b, i) {
+                        b.classList.toggle("is-played", i < idx);
+                    });
+                    if (msgPos >= msgDuration) {
+                        clearInterval(interval);
+                        msgPlaying = false;
+                        voiceMsgPlay.innerHTML = "<span class=ms>play_arrow</span>";
+                        msgPos = 0;
+                        voiceMsgTime.textContent = "0:" + msgDuration;
+                        bars.forEach(function (b) { b.classList.remove("is-played"); });
+                    }
+                }, 1000);
+            }
+        });
+
+        document.getElementById("videoMuteBtn").addEventListener("click", function () {
+            this.classList.toggle("is-muted");
+            this.innerHTML = this.classList.contains("is-muted") ? "<span class=ms>volume_off</span>" : "<span class=ms>mic</span>";
+        });
+
+        document.getElementById("videoCamBtn").addEventListener("click", function () {
+            this.classList.toggle("is-muted");
+            this.innerHTML = this.classList.contains("is-muted") ? "<span class=ms>photo_camera</span>" : "<span class=ms>videocam</span>";
+        });
+
+        document.getElementById("videoSpeakerBtn").addEventListener("click", function () {
+            this.classList.toggle("is-muted");
+        });
+
+        document.getElementById("videoEndBtn").addEventListener("click", function () {
+            alert("Call ended");
+        });
+
+        const audioWaveform = document.getElementById("audioWaveform");
+        for (let i = 0; i < 60; i++) {
+            const bar = document.createElement("div");
+            bar.className = "audio-bar";
+            bar.style.height = (8 + Math.random() * 60) + "px";
+            audioWaveform.appendChild(bar);
+        }
+
+        const audioBars = audioWaveform.querySelectorAll(".audio-bar");
+        const audioPlayBtn = document.getElementById("audioPlayBtn");
+        const audioCurrentTime = document.getElementById("audioCurrentTime");
+        const audioDuration = 222;
+        let audioPlaying = false;
+        let audioPos = 0;
+
+        audioBars.forEach(function (bar, i) {
+            bar.addEventListener("click", function () {
+                audioPos = Math.floor((i / audioBars.length) * audioDuration);
+                updateAudioUI();
+            });
+        });
+
+        function updateAudioUI() {
+            const idx = Math.floor((audioPos / audioDuration) * audioBars.length);
+            audioBars.forEach(function (b, i) {
+                b.classList.toggle("is-played", i < idx);
+            });
+            audioCurrentTime.textContent = Math.floor(audioPos / 60) + ":" + String(audioPos % 60).padStart(2, "0");
+        }
+
+        audioPlayBtn.addEventListener("click", function () {
+            audioPlaying = !audioPlaying;
+            audioPlayBtn.innerHTML = audioPlaying ? "<span class=ms>pause</span>" : "<span class=ms>play_arrow</span>";
+
+            if (audioPlaying) {
+                const interval = setInterval(function () {
+                    if (!audioPlaying) {
+                        clearInterval(interval);
+                        return;
+                    }
+                    audioPos++;
+                    updateAudioUI();
+                    if (audioPos >= audioDuration) {
+                        clearInterval(interval);
+                        audioPlaying = false;
+                        audioPlayBtn.innerHTML = "<span class=ms>play_arrow</span>";
+                        audioPos = 0;
+                        updateAudioUI();
+                    }
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>

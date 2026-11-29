@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scanner &amp; Signature | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            font-family: sans-serif;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .scanner {
+            position: relative;
+            width: 100%;
+            height: 340px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #0f172a;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .scanner-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background:
+                radial-gradient(circle at 30% 40%, #1e293b 0%, #0f172a 60%),
+                linear-gradient(135deg, #1e293b, #0f172a);
+        }
+
+        .scanner-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, transparent 30%, rgba(0, 0, 0, 0.5) 100%);
+        }
+
+        .scanner-frame {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            border-radius: 20px;
+        }
+
+        .scanner-corner {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border: 3px solid #4cc9f0;
+        }
+
+        .scanner-corner-tl {
+            top: 0;
+            left: 0;
+            border-right: none;
+            border-bottom: none;
+            border-top-left-radius: 20px;
+        }
+
+        .scanner-corner-tr {
+            top: 0;
+            right: 0;
+            border-left: none;
+            border-bottom: none;
+            border-top-right-radius: 20px;
+        }
+
+        .scanner-corner-bl {
+            bottom: 0;
+            left: 0;
+            border-right: none;
+            border-top: none;
+            border-bottom-left-radius: 20px;
+        }
+
+        .scanner-corner-br {
+            bottom: 0;
+            right: 0;
+            border-left: none;
+            border-top: none;
+            border-bottom-right-radius: 20px;
+        }
+
+        .scanner-laser {
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4cc9f0, transparent);
+            box-shadow: 0 0 10px #4cc9f0;
+            animation: laserScan 2.2s ease-in-out infinite;
+            border-radius: 2px;
+        }
+
+        @keyframes laserScan {
+            0%, 100% {
+                top: 15%;
+            }
+            50% {
+                top: 85%;
+            }
+        }
+
+        .scanner-top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 4;
+        }
+
+        .scanner-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            transition: background-color 0.15s ease;
+        }
+
+        .scanner-close:hover {
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .scanner-flash {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+            font-size: 15px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            transition: background-color 0.15s ease;
+        }
+
+        .scanner-flash.is-on {
+            background: #f0ad00;
+            color: #212529;
+        }
+
+        .scanner-hint {
+            position: absolute;
+            bottom: 90px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+            z-index: 3;
+        }
+
+        .scanner-bottom-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 16px 20px 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 4;
+        }
+
+        .scanner-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+
+        .scanner-action:hover {
+            opacity: 0.8;
+        }
+
+        .scanner-action-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .scanner-manual {
+            padding: 12px 16px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scanner-manual-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: rgba(67, 97, 238, 0.1);
+            color: #4361ee;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .scanner-manual-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .scanner-manual-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .scanner-manual-desc {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 1px;
+        }
+
+        .scanner-manual-btn {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 6px;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .scanner-manual-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        .scanner-result {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid rgba(75, 181, 67, 0.3);
+            padding: 18px;
+            box-shadow: 0 4px 18px rgba(75, 181, 67, 0.1);
+            display: none;
+        }
+
+        .scanner-result.is-visible {
+            display: block;
+        }
+
+        .scanner-result-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .scanner-result-check {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #4bb543;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .scanner-result-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #2e7d32;
+        }
+
+        .scanner-result-sub {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 1px;
+        }
+
+        .scanner-result-data {
+            background: #f7f9fb;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: 12px;
+            color: #212529;
+            word-break: break-all;
+            margin-bottom: 12px;
+        }
+
+        .scanner-result-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .scanner-result-btn {
+            flex: 1;
+            padding: 9px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: filter 0.15s ease;
+        }
+
+        .scanner-result-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        .scanner-result-btn-ghost {
+            background: #f1f3f7;
+            color: #374151;
+        }
+
+        .scanner-result-btn-primary {
+            background: #4361ee;
+            color: #ffffff;
+        }
+
+        .signature-pad {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .signature-pad-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .signature-pad-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .signature-pad-hint {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .signature-canvas-wrap {
+            position: relative;
+            background: #fafbfc;
+            background-image:
+                linear-gradient(rgba(203, 213, 225, 0.4) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(203, 213, 225, 0.4) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .signature-canvas {
+            display: block;
+            width: 100%;
+            height: 200px;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .signature-line {
+            position: absolute;
+            bottom: 30px;
+            left: 24px;
+            right: 24px;
+            height: 1px;
+            background: #cbd5e1;
+            pointer-events: none;
+        }
+
+        .signature-placeholder {
+            position: absolute;
+            bottom: 40px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 11px;
+            color: #9ca3af;
+            font-weight: 600;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .signature-placeholder.is-hidden {
+            opacity: 0;
+        }
+
+        .signature-pad-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-top: 1px solid #f1f3f7;
+        }
+
+        .signature-pad-btn {
+            padding: 8px 16px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s ease;
+        }
+
+        .signature-pad-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .signature-clear {
+            background: transparent;
+            color: #6b7280;
+            border: 1px solid #e5e7eb;
+        }
+
+        .signature-clear:hover:not(:disabled) {
+            background: #f1f3f7;
+        }
+
+        .signature-confirm {
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+        }
+
+        .signature-confirm:hover:not(:disabled) {
+            filter: brightness(1.05);
+        }
+
+        .signature-preview {
+            display: none;
+            padding: 16px;
+            background: #f0fdf4;
+            border-top: 1px solid rgba(75, 181, 67, 0.3);
+        }
+
+        .signature-preview.is-visible {
+            display: block;
+        }
+
+        .signature-preview-img {
+            width: 100%;
+            max-height: 120px;
+            object-fit: contain;
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #d1fae5;
+        }
+
+        .signature-preview-text {
+            font-size: 11px;
+            color: #2e7d32;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 8px;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=bolt,check,image,keyboard,lightbulb&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">QR Scanner</span>
+        <div class="scanner">
+            <div class="scanner-video"></div>
+
+            <div class="scanner-overlay">
+                <div class="scanner-frame">
+                    <div class="scanner-corner scanner-corner-tl"></div>
+                    <div class="scanner-corner scanner-corner-tr"></div>
+                    <div class="scanner-corner scanner-corner-bl"></div>
+                    <div class="scanner-corner scanner-corner-br"></div>
+                    <div class="scanner-laser"></div>
+                </div>
+            </div>
+
+            <div class="scanner-top-bar">
+                <button class="scanner-close" title="Close">×</button>
+                <button class="scanner-flash" id="flashBtn" title="Flash"><span class="ms" aria-hidden="true">bolt</span></button>
+            </div>
+
+            <div class="scanner-hint">Align the QR code inside the frame</div>
+
+            <div class="scanner-bottom-bar">
+                <div class="scanner-action">
+                    <div class="scanner-action-icon"><span class="ms" aria-hidden="true">image</span></div>
+                    <span>Gallery</span>
+                </div>
+                <div class="scanner-action">
+                    <div class="scanner-action-icon"><span class="ms" aria-hidden="true">keyboard</span></div>
+                    <span>Enter code</span>
+                </div>
+                <div class="scanner-action">
+                    <div class="scanner-action-icon"><span class="ms" aria-hidden="true">lightbulb</span></div>
+                    <span>Help</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="scanner-manual">
+            <div class="scanner-manual-icon"><span class="ms" aria-hidden="true">keyboard</span></div>
+            <div class="scanner-manual-info">
+                <div class="scanner-manual-title">Enter code manually</div>
+                <div class="scanner-manual-desc">Type the 6-digit outlet code</div>
+            </div>
+            <button class="scanner-manual-btn" id="simulateScanBtn">Simulate scan</button>
+        </div>
+
+        <div class="scanner-result" id="scannerResult">
+            <div class="scanner-result-head">
+                <div class="scanner-result-check"><span class="ms" aria-hidden="true">check</span></div>
+                <div>
+                    <div class="scanner-result-title">QR code scanned successfully</div>
+                    <div class="scanner-result-sub">Outlet detected</div>
+                </div>
+            </div>
+            <div class="scanner-result-data" id="scannerData">OUTLET-2847-PUN-2026</div>
+            <div class="scanner-result-actions">
+                <button class="scanner-result-btn scanner-result-btn-ghost" id="scannerRescan">Scan again</button>
+                <button class="scanner-result-btn scanner-result-btn-primary" id="scannerConfirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Signature Pad</span>
+        <div class="signature-pad">
+            <div class="signature-pad-head">
+                <span class="signature-pad-label">Signature</span>
+                <span class="signature-pad-hint">Sign inside the box</span>
+            </div>
+
+            <div class="signature-canvas-wrap">
+                <canvas class="signature-canvas" id="signatureCanvas"></canvas>
+                <div class="signature-line"></div>
+                <div class="signature-placeholder" id="signaturePlaceholder">Sign here</div>
+            </div>
+
+            <div class="signature-preview" id="signaturePreview">
+                <img class="signature-preview-img" id="signaturePreviewImg" alt="Signature">
+                <div class="signature-preview-text"><span class="ms" aria-hidden="true">check</span> Signature captured</div>
+            </div>
+
+            <div class="signature-pad-actions">
+                <button class="signature-pad-btn signature-clear" id="signatureClear" disabled>Clear</button>
+                <button class="signature-pad-btn signature-confirm" id="signatureConfirm" disabled>Confirm signature</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("flashBtn").addEventListener("click", function () {
+            this.classList.toggle("is-on");
+        });
+
+        const scannerResult = document.getElementById("scannerResult");
+        const scannerData = document.getElementById("scannerData");
+
+        document.getElementById("simulateScanBtn").addEventListener("click", function () {
+            const codes = [
+                "OUTLET-2847-PUN-2026",
+                "OUTLET-9013-MUM-2026",
+                "OUTLET-4471-DEL-2026",
+                "OUTLET-6529-BLR-2026"
+            ];
+            const random = codes[Math.floor(Math.random() * codes.length)];
+            scannerData.textContent = random;
+            scannerResult.classList.add("is-visible");
+            scannerResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+
+        document.getElementById("scannerRescan").addEventListener("click", function () {
+            scannerResult.classList.remove("is-visible");
+        });
+
+        document.getElementById("scannerConfirm").addEventListener("click", function () {
+            this.innerHTML = "<span class=ms>check</span> Confirmed";
+            this.style.background = "#4bb543";
+            this.disabled = true;
+            setTimeout(function () {
+                scannerResult.classList.remove("is-visible");
+            }, 1200);
+        });
+
+        const canvas = document.getElementById("signatureCanvas");
+        const ctx = canvas.getContext("2d");
+        const placeholder = document.getElementById("signaturePlaceholder");
+        const clearBtn = document.getElementById("signatureClear");
+        const confirmBtn = document.getElementById("signatureConfirm");
+        const preview = document.getElementById("signaturePreview");
+        const previewImg = document.getElementById("signaturePreviewImg");
+
+        let isDrawing = false;
+        let lastPos = null;
+        let hasSignature = false;
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            ctx.strokeStyle = "#212529";
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+        }
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function startDraw(e) {
+            e.preventDefault();
+            isDrawing = true;
+            lastPos = getPos(e);
+            if (!hasSignature) {
+                hasSignature = true;
+                placeholder.classList.add("is-hidden");
+                clearBtn.disabled = false;
+                confirmBtn.disabled = false;
+                preview.classList.remove("is-visible");
+            }
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(lastPos.x, lastPos.y);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            lastPos = pos;
+        }
+
+        function stopDraw() {
+            isDrawing = false;
+            lastPos = null;
+        }
+
+        canvas.addEventListener("mousedown", startDraw);
+        canvas.addEventListener("mousemove", draw);
+        window.addEventListener("mouseup", stopDraw);
+        canvas.addEventListener("touchstart", startDraw, { passive: false });
+        canvas.addEventListener("touchmove", draw, { passive: false });
+        window.addEventListener("touchend", stopDraw);
+
+        clearBtn.addEventListener("click", function () {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasSignature = false;
+            placeholder.classList.remove("is-hidden");
+            clearBtn.disabled = true;
+            confirmBtn.disabled = true;
+            preview.classList.remove("is-visible");
+        });
+
+        confirmBtn.addEventListener("click", function () {
+            if (!hasSignature) return;
+            previewImg.src = canvas.toDataURL("image/png");
+            preview.classList.add("is-visible");
+            confirmBtn.innerHTML = "<span class=ms>check</span> Confirmed";
+            confirmBtn.disabled = true;
+            clearBtn.textContent = "Sign again";
+            clearBtn.disabled = false;
+        });
+
+        resizeCanvas();
+        window.addEventListener("resize", function () {
+            const data = canvas.toDataURL();
+            resizeCanvas();
+            const img = new Image();
+            img.onload = function () {
+                ctx.drawImage(img, 0, 0, canvas.width / (window.devicePixelRatio || 1), canvas.height / (window.devicePixelRatio || 1));
+            };
+            img.src = data;
+        });
+    </script>
+</body>
+</html>

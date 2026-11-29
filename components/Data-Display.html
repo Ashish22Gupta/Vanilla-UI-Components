@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Display | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .card-media {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .card-body {
+            padding: 16px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+
+        .card-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #6b7280;
+            margin-bottom: 14px;
+        }
+
+        .card-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: filter 0.2s ease;
+        }
+
+        .card-action:hover {
+            filter: brightness(1.08);
+        }
+
+        .card-action-ghost {
+            background: transparent;
+            color: #4361ee;
+            border: 1px solid #4361ee;
+        }
+
+        .card-action-ghost:hover {
+            background: #4361ee;
+            color: #fff;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .stat-icon-primary {
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #fff;
+        }
+
+        .stat-icon-success {
+            background: linear-gradient(135deg, #4bb543, #2e7d32);
+            color: #fff;
+        }
+
+        .stat-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1.1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 3px;
+        }
+
+        .stat-trend {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .stat-trend-up {
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+        }
+
+        .stat-trend-down {
+            background: rgba(255, 51, 51, 0.15);
+            color: #b71c1c;
+        }
+
+        .list {
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f3f7;
+            transition: background-color 0.15s ease;
+            cursor: pointer;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-item:hover {
+            background: #fafbfc;
+        }
+
+        .list-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .list-icon-success {
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+        }
+
+        .list-icon-warning {
+            background: rgba(240, 173, 0, 0.15);
+            color: #8a6100;
+        }
+
+        .list-icon-info {
+            background: rgba(67, 97, 238, 0.15);
+            color: #2940a0;
+        }
+
+        .list-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .list-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #212529;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .list-subtitle {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .list-meta {
+            font-size: 12px;
+            color: #9ca3af;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .list-arrow {
+            font-size: 14px;
+            color: #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        .table-wrap {
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 420px;
+        }
+
+        .data-table thead th {
+            background: #19A6AF;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 14px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .data-table tbody td {
+            padding: 13px 14px;
+            font-size: 13px;
+            color: #374151;
+            border-bottom: 1px solid #f1f3f7;
+            white-space: nowrap;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tbody tr:hover {
+            background: #fafbfc;
+        }
+
+        .table-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .table-badge-success {
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+        }
+
+        .table-badge-warning {
+            background: rgba(240, 173, 0, 0.15);
+            color: #8a6100;
+        }
+
+        .avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+            font-size: 12px;
+        }
+
+        .avatar-md {
+            width: 44px;
+            height: 44px;
+            font-size: 15px;
+        }
+
+        .avatar-lg {
+            width: 64px;
+            height: 64px;
+            font-size: 22px;
+        }
+
+        .avatar-xl {
+            width: 88px;
+            height: 88px;
+            font-size: 30px;
+        }
+
+        .avatar-primary {
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+        }
+
+        .avatar-success {
+            background: linear-gradient(135deg, #4bb543, #2e7d32);
+        }
+
+        .avatar-warning {
+            background: linear-gradient(135deg, #f0ad00, #c88a00);
+        }
+
+        .avatar-danger {
+            background: linear-gradient(135deg, #ff6b6b, #b71c1c);
+        }
+
+        .avatar-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .avatar-group {
+            display: flex;
+        }
+
+        .avatar-group .avatar {
+            border: 2px solid #ffffff;
+            margin-left: -10px;
+        }
+
+        .avatar-group .avatar:first-child {
+            margin-left: 0;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #eef2f7;
+            color: #374151;
+            transition: background-color 0.2s ease;
+        }
+
+        .chip-primary {
+            background: rgba(67, 97, 238, 0.12);
+            color: #2940a0;
+        }
+
+        .chip-success {
+            background: rgba(75, 181, 67, 0.12);
+            color: #2e7d32;
+        }
+
+        .chip-warning {
+            background: rgba(240, 173, 0, 0.15);
+            color: #8a6100;
+        }
+
+        .chip-close {
+            width: 16px;
+            height: 16px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.12);
+            color: inherit;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            padding: 0;
+            transition: background-color 0.2s ease;
+        }
+
+        .chip-close:hover {
+            background: rgba(0, 0, 0, 0.22);
+        }
+
+        .rating {
+            display: inline-flex;
+            gap: 2px;
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .rating-star {
+            color: #d1d5db;
+            cursor: pointer;
+            transition: color 0.15s ease, transform 0.15s ease;
+            user-select: none;
+        }
+
+        .rating-star.is-filled {
+            color: #f0ad00;
+        }
+
+        .rating-star:hover {
+            transform: scale(1.15);
+        }
+
+        .rating-readonly .rating-star {
+            cursor: default;
+        }
+
+        .rating-readonly .rating-star:hover {
+            transform: none;
+        }
+
+        .rating-caption {
+            margin-left: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 26px;
+        }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 8px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: #e5e7eb;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -24px;
+            top: 3px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #d1d5db;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 2px #e5e7eb;
+        }
+
+        .timeline-dot-success {
+            background: #4bb543;
+            box-shadow: 0 0 0 2px rgba(75, 181, 67, 0.25);
+        }
+
+        .timeline-dot-warning {
+            background: #f0ad00;
+            box-shadow: 0 0 0 2px rgba(240, 173, 0, 0.25);
+        }
+
+        .timeline-dot-info {
+            background: #4361ee;
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.25);
+        }
+
+        .timeline-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 3px;
+        }
+
+        .timeline-text {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.45;
+        }
+
+        .timeline-time {
+            font-size: 11px;
+            color: #9ca3af;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=card_giftcard,check,confirmation_number,payments,star&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Card</span>
+        <div class="card">
+            <div class="card-media"><span class="ms" aria-hidden="true">card_giftcard</span></div>
+            <div class="card-body">
+                <div class="card-title">Grand Prize Draw</div>
+                <div class="card-text">
+                    Win a Taj dining voucher worth ₹5,000 by participating in this week's challenge.
+                </div>
+                <button class="card-action">Participate Now</button>
+                <button class="card-action card-action-ghost">Learn More</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Stat Card</span>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-primary"><span class="ms" aria-hidden="true">payments</span></div>
+            <div class="stat-content">
+                <div class="stat-value">₹5,000</div>
+                <div class="stat-label">Total Winnings</div>
+            </div>
+            <span class="stat-trend stat-trend-up">+12%</span>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-success"><span class="ms" aria-hidden="true">confirmation_number</span></div>
+            <div class="stat-content">
+                <div class="stat-value">7</div>
+                <div class="stat-label">Vouchers Won</div>
+            </div>
+            <span class="stat-trend stat-trend-down">−3%</span>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">List Item</span>
+        <div class="list">
+            <div class="list-item">
+                <div class="list-icon list-icon-success"><span class="ms" aria-hidden="true">check</span></div>
+                <div class="list-content">
+                    <div class="list-title">Amazon Voucher Redeemed</div>
+                    <div class="list-subtitle">₹100 • 2 hours ago</div>
+                </div>
+                <span class="list-meta">₹100</span>
+                <span class="list-arrow">›</span>
+            </div>
+            <div class="list-item">
+                <div class="list-icon list-icon-warning">!</div>
+                <div class="list-content">
+                    <div class="list-title">Bill Under Verification</div>
+                    <div class="list-subtitle">Pending • 5 hours ago</div>
+                </div>
+                <span class="list-meta">₹150</span>
+                <span class="list-arrow">›</span>
+            </div>
+            <div class="list-item">
+                <div class="list-icon list-icon-info">i</div>
+                <div class="list-content">
+                    <div class="list-title">BookMyShow Voucher Won</div>
+                    <div class="list-subtitle">Yesterday</div>
+                </div>
+                <span class="list-meta">₹150</span>
+                <span class="list-arrow">›</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Table</span>
+        <div class="table-wrap">
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Retailer</th>
+                            <th>City</th>
+                            <th>Status</th>
+                            <th>Points</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Shivam Kirana Store</td>
+                            <td>Pune</td>
+                            <td><span class="table-badge table-badge-success">Enrolled</span></td>
+                            <td>120</td>
+                        </tr>
+                        <tr>
+                            <td>Mangesh General Store</td>
+                            <td>Mumbai</td>
+                            <td><span class="table-badge table-badge-success">Enrolled</span></td>
+                            <td>85</td>
+                        </tr>
+                        <tr>
+                            <td>Sai Traders</td>
+                            <td>Mumbai</td>
+                            <td><span class="table-badge table-badge-warning">Pending</span></td>
+                            <td>0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Avatar</span>
+        <div class="avatar-row">
+            <div class="avatar avatar-sm avatar-primary">RK</div>
+            <div class="avatar avatar-md avatar-success">AM</div>
+            <div class="avatar avatar-lg avatar-warning">SP</div>
+            <div class="avatar avatar-xl avatar-danger">DK</div>
+        </div>
+        <div class="avatar-row">
+            <div class="avatar-group">
+                <div class="avatar avatar-sm avatar-primary">RK</div>
+                <div class="avatar avatar-sm avatar-success">AM</div>
+                <div class="avatar avatar-sm avatar-warning">SP</div>
+                <div class="avatar avatar-sm avatar-danger">+5</div>
+            </div>
+            <span style="font-size:12px;color:#6b7280;">team members</span>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Chips</span>
+        <div class="chips">
+            <span class="chip chip-primary">Filter <button class="chip-close">×</button></span>
+            <span class="chip chip-success">Active <button class="chip-close">×</button></span>
+            <span class="chip chip-warning">Pending <button class="chip-close">×</button></span>
+            <span class="chip">Default <button class="chip-close">×</button></span>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Rating</span>
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <div class="rating" id="ratingInput">
+                <span class="rating-star" data-value="1"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-star" data-value="2"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-star" data-value="3"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-star" data-value="4"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-star" data-value="5"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-caption" id="ratingValue">0 / 5</span>
+            </div>
+            <div class="rating rating-readonly">
+                <span class="rating-star is-filled"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-star is-filled"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-star is-filled"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-star is-filled"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-star"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-caption">4.0</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Timeline</span>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot timeline-dot-success"></div>
+                <div class="timeline-title">Voucher Redeemed</div>
+                <div class="timeline-text">Amazon Pay voucher worth ₹100 was successfully redeemed.</div>
+                <div class="timeline-time">2 hours ago</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot timeline-dot-warning"></div>
+                <div class="timeline-title">Bill Submitted</div>
+                <div class="timeline-text">Invoice #INV-2841 submitted and is under verification.</div>
+                <div class="timeline-time">5 hours ago</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot timeline-dot-info"></div>
+                <div class="timeline-title">Account Created</div>
+                <div class="timeline-text">Welcome! Your account has been verified successfully.</div>
+                <div class="timeline-time">Yesterday</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ratingStars = document.querySelectorAll("#ratingInput .rating-star");
+        const ratingValue = document.getElementById("ratingValue");
+
+        function paintRating(value) {
+            ratingStars.forEach(function (star) {
+                star.classList.toggle("is-filled", Number(star.dataset.value) <= value);
+            });
+            ratingValue.textContent = value + " / 5";
+        }
+
+        ratingStars.forEach(function (star) {
+            star.addEventListener("click", function () {
+                paintRating(Number(star.dataset.value));
+            });
+            star.addEventListener("mouseenter", function () {
+                const value = Number(star.dataset.value);
+                ratingStars.forEach(function (s) {
+                    s.classList.toggle("is-filled", Number(s.dataset.value) <= value);
+                });
+            });
+        });
+
+        document.getElementById("ratingInput").addEventListener("mouseleave", function () {
+            const active = document.querySelectorAll("#ratingInput .rating-star.is-filled").length;
+            paintRating(active);
+        });
+
+        document.querySelectorAll(".chip-close").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                btn.closest(".chip").remove();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System States | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .error-page {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            padding: 36px 24px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .error-code {
+            font-size: 72px;
+            font-weight: 700;
+            line-height: 1;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: -2px;
+        }
+
+        .error-code.error-code-warn {
+            background: linear-gradient(135deg, #f0ad00, #d32f2f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .error-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+
+        .error-text {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.55;
+            margin-bottom: 22px;
+            max-width: 340px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .error-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .error-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: filter 0.15s ease;
+        }
+
+        .error-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        .error-btn-primary {
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+        }
+
+        .error-btn-ghost {
+            background: #f1f3f7;
+            color: #374151;
+        }
+
+        .offline-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #9a3412;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .offline-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f97316;
+            flex-shrink: 0;
+            animation: pulseOffline 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulseOffline {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(1.3);
+            }
+        }
+
+        .offline-bar.is-online {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #15803d;
+        }
+
+        .offline-bar.is-online .offline-dot {
+            background: #22c55e;
+            animation: none;
+        }
+
+        .banner-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sys-banner {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .sys-banner-icon {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-top: 1px;
+        }
+
+        .sys-banner-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sys-banner-title {
+            font-weight: 700;
+            margin-bottom: 1px;
+        }
+
+        .sys-banner-action {
+            display: inline-block;
+            margin-top: 4px;
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .sys-banner-info {
+            background: rgba(67, 97, 238, 0.08);
+            color: #2940a0;
+            border: 1px solid rgba(67, 97, 238, 0.2);
+        }
+
+        .sys-banner-info .sys-banner-icon {
+            background: #4361ee;
+        }
+
+        .sys-banner-maint {
+            background: rgba(240, 173, 0, 0.1);
+            color: #8a6100;
+            border: 1px solid rgba(240, 173, 0, 0.3);
+        }
+
+        .sys-banner-maint .sys-banner-icon {
+            background: #f0ad00;
+        }
+
+        .sys-banner-blocker {
+            background: rgba(211, 47, 47, 0.08);
+            color: #b71c1c;
+            border: 1px solid rgba(211, 47, 47, 0.2);
+        }
+
+        .sys-banner-blocker .sys-banner-icon {
+            background: #d32f2f;
+        }
+
+        .sys-banner-close {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            border: none;
+            background: transparent;
+            color: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            opacity: 0.6;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.15s ease, background-color 0.15s ease;
+        }
+
+        .sys-banner-close:hover {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.06);
+        }
+
+        .update-card {
+            display: flex;
+            gap: 14px;
+            padding: 16px;
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            align-items: center;
+        }
+
+        .update-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .update-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .update-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .update-text {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        .update-btn {
+            padding: 7px 14px;
+            border-radius: 6px;
+            border: none;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: filter 0.15s ease;
+        }
+
+        .update-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .maintenance-screen {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            border-radius: 14px;
+            padding: 40px 24px;
+            text-align: center;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .maintenance-screen::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(240, 173, 0, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(67, 97, 238, 0.15) 0%, transparent 40%);
+        }
+
+        .maintenance-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .maintenance-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: rgba(240, 173, 0, 0.2);
+            color: #f0ad00;
+            font-size: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .maintenance-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .maintenance-text {
+            font-size: 13px;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 20px;
+            max-width: 320px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .maintenance-eta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .maintenance-eta strong {
+            color: #f0ad00;
+            font-weight: 700;
+        }
+
+        .permission-screen {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            padding: 30px 24px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .permission-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: rgba(67, 97, 238, 0.1);
+            color: #4361ee;
+            font-size: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .permission-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 6px;
+        }
+
+        .permission-text {
+            font-size: 13px;
+            line-height: 1.55;
+            color: #6b7280;
+            margin-bottom: 18px;
+            max-width: 320px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .permission-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .permission-btn {
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: filter 0.15s ease;
+        }
+
+        .permission-btn-primary {
+            background: #4361ee;
+            color: #ffffff;
+        }
+
+        .permission-btn-primary:hover {
+            filter: brightness(1.08);
+        }
+
+        .permission-btn-ghost {
+            background: transparent;
+            color: #6b7280;
+            border: 1px solid #e5e7eb;
+        }
+
+        .permission-btn-ghost:hover {
+            background: #f1f3f7;
+        }
+
+        .status-dot-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 14px 16px;
+        }
+
+        .status-dot-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .status-dot-item .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .dot-online {
+            background: #4bb543;
+            box-shadow: 0 0 0 3px rgba(75, 181, 67, 0.2);
+        }
+
+        .dot-busy {
+            background: #f0ad00;
+            box-shadow: 0 0 0 3px rgba(240, 173, 0, 0.2);
+        }
+
+        .dot-offline {
+            background: #9ca3af;
+        }
+
+        .dot-error {
+            background: #d32f2f;
+            box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.2);
+        }
+
+        .status-dot-item .label {
+            flex: 1;
+        }
+
+        .status-dot-item .meta {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .demo-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #374151;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .demo-toggle input {
+            width: 16px;
+            height: 16px;
+            accent-color: #4361ee;
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=arrow_upward,location_on,settings&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">404 Error</span>
+        <div class="error-page">
+            <div class="error-code">404</div>
+            <div class="error-title">Page not found</div>
+            <div class="error-text">
+                The page you're looking for doesn't exist or has been moved. Check the URL or return to the dashboard.
+            </div>
+            <div class="error-actions">
+                <button class="error-btn error-btn-primary">Go to Dashboard</button>
+                <button class="error-btn error-btn-ghost">Go Back</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">500 Server Error</span>
+        <div class="error-page">
+            <div class="error-code error-code-warn">500</div>
+            <div class="error-title">Something went wrong</div>
+            <div class="error-text">
+                Our server hit an unexpected error. Try refreshing the page, or contact support if the issue persists.
+            </div>
+            <div class="error-actions">
+                <button class="error-btn error-btn-primary">Retry</button>
+                <button class="error-btn error-btn-ghost">Contact Support</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Offline / Online Bar</span>
+        <div class="offline-bar" id="offlineBar">
+            <span class="offline-dot"></span>
+            <span id="offlineText">You are offline. Changes will sync when you reconnect.</span>
+        </div>
+        <label class="demo-toggle">
+            <input type="checkbox" id="onlineToggle">
+            Simulate online
+        </label>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">System Banners</span>
+        <div class="banner-stack">
+            <div class="sys-banner sys-banner-info">
+                <div class="sys-banner-icon">i</div>
+                <div class="sys-banner-content">
+                    <div class="sys-banner-title">New features available</div>
+                    <div>A fresh rewards dashboard is now live. Take a quick tour to see what's new.</div>
+                    <span class="sys-banner-action">Take the tour →</span>
+                </div>
+                <button class="sys-banner-close">×</button>
+            </div>
+
+            <div class="sys-banner sys-banner-maint">
+                <div class="sys-banner-icon">!</div>
+                <div class="sys-banner-content">
+                    <div class="sys-banner-title">Scheduled maintenance</div>
+                    <div>We'll be offline on Sunday from 2:00 AM to 4:00 AM IST for system upgrades.</div>
+                </div>
+                <button class="sys-banner-close">×</button>
+            </div>
+
+            <div class="sys-banner sys-banner-blocker">
+                <div class="sys-banner-icon">×</div>
+                <div class="sys-banner-content">
+                    <div class="sys-banner-title">Action required</div>
+                    <div>Your KYC verification is pending. Complete it to continue earning rewards.</div>
+                    <span class="sys-banner-action">Verify now →</span>
+                </div>
+                <button class="sys-banner-close">×</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">App Update Card</span>
+        <div class="update-card">
+            <div class="update-icon"><span class="ms" aria-hidden="true">arrow_upward</span></div>
+            <div class="update-content">
+                <div class="update-title">Update available</div>
+                <div class="update-text">Version 2.4 is here with faster scans and a new rewards dashboard.</div>
+            </div>
+            <button class="update-btn">Update</button>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Maintenance Screen</span>
+        <div class="maintenance-screen">
+            <div class="maintenance-content">
+                <div class="maintenance-icon"><span class="ms" aria-hidden="true">settings</span></div>
+                <div class="maintenance-title">We'll be right back</div>
+                <div class="maintenance-text">
+                    We're performing scheduled maintenance to make things even better. Thanks for your patience!
+                </div>
+                <div class="maintenance-eta">
+                    Back online in <strong>~35 minutes</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Permission Request</span>
+        <div class="permission-screen">
+            <div class="permission-icon"><span class="ms" aria-hidden="true">location_on</span></div>
+            <div class="permission-title">Enable location access</div>
+            <div class="permission-text">
+                We use your location to verify outlet visits and prevent fraud. Your data stays on your device.
+            </div>
+            <div class="permission-actions">
+                <button class="permission-btn permission-btn-ghost">Not now</button>
+                <button class="permission-btn permission-btn-primary">Allow</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Service Status</span>
+        <div class="status-dot-row">
+            <div class="status-dot-item">
+                <span class="dot dot-online"></span>
+                <span class="label">API Server</span>
+                <span class="meta">Operational</span>
+            </div>
+            <div class="status-dot-item">
+                <span class="dot dot-online"></span>
+                <span class="label">Database</span>
+                <span class="meta">Operational</span>
+            </div>
+            <div class="status-dot-item">
+                <span class="dot dot-busy"></span>
+                <span class="label">SMS Gateway</span>
+                <span class="meta">Degraded</span>
+            </div>
+            <div class="status-dot-item">
+                <span class="dot dot-error"></span>
+                <span class="label">Payment Gateway</span>
+                <span class="meta">Down</span>
+            </div>
+            <div class="status-dot-item">
+                <span class="dot dot-offline"></span>
+                <span class="label">QR Verification</span>
+                <span class="meta">Not configured</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const offlineBar = document.getElementById("offlineBar");
+        const offlineText = document.getElementById("offlineText");
+        const onlineToggle = document.getElementById("onlineToggle");
+
+        onlineToggle.addEventListener("change", function () {
+            if (this.checked) {
+                offlineBar.classList.add("is-online");
+                offlineText.textContent = "You are back online. Syncing changes...";
+            } else {
+                offlineBar.classList.remove("is-online");
+                offlineText.textContent = "You are offline. Changes will sync when you reconnect.";
+            }
+        });
+
+        document.querySelectorAll(".sys-banner-close").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                const banner = btn.closest(".sys-banner");
+                banner.style.transition = "opacity 0.2s ease, transform 0.2s ease";
+                banner.style.opacity = "0";
+                banner.style.transform = "translateX(-10px)";
+                setTimeout(function () {
+                    banner.remove();
+                }, 200);
+            });
+        });
+    </script>
+</body>
+</html>

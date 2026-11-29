@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce &amp; Payments | Components</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .demo-section {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+        }
+
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .price-final {
+            font-size: 28px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1;
+        }
+
+        .price-original {
+            font-size: 16px;
+            color: #9ca3af;
+            text-decoration: line-through;
+            font-weight: 500;
+        }
+
+        .price-discount {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .price-savings {
+            font-size: 12px;
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 14px;
+            padding: 14px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .cart-item.is-removing {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .cart-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .cart-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .cart-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+            line-height: 1.3;
+        }
+
+        .cart-meta {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .cart-price {
+            font-size: 15px;
+            font-weight: 700;
+            color: #212529;
+            margin-top: 2px;
+        }
+
+        .cart-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+            gap: 10px;
+        }
+
+        .qty-control {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+            height: 30px;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 100%;
+            border: none;
+            background: #f7f9fb;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease;
+        }
+
+        .qty-btn:hover:not(:disabled) {
+            background: #eef2f7;
+        }
+
+        .qty-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .qty-value {
+            min-width: 32px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .cart-remove {
+            border: none;
+            background: transparent;
+            color: #d32f2f;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background-color 0.15s ease;
+        }
+
+        .cart-remove:hover {
+            background: rgba(211, 47, 47, 0.08);
+        }
+
+        .cart-empty {
+            display: none;
+            padding: 40px 20px;
+            text-align: center;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px dashed #cbd5e1;
+        }
+
+        .cart-empty.is-visible {
+            display: block;
+        }
+
+        .cart-empty-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            background: #f1f3f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .cart-empty-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+
+        .cart-empty-text {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .cart-empty-btn {
+            margin-top: 14px;
+            padding: 9px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .summary-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .summary-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 14px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+
+        .summary-row-label {
+            color: #6b7280;
+        }
+
+        .summary-row-value {
+            color: #212529;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .summary-row-discount .summary-row-value,
+        .summary-row-discount .summary-row-label {
+            color: #2e7d32;
+        }
+
+        .summary-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 10px 0;
+        }
+
+        .summary-row-total .summary-row-label {
+            font-size: 15px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .summary-row-total .summary-row-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .summary-savings {
+            padding: 8px 12px;
+            background: rgba(75, 181, 67, 0.1);
+            border-radius: 6px;
+            color: #2e7d32;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .promo-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .promo-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f7f9fb;
+            font-size: 13px;
+            color: #212529;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .promo-input:focus {
+            border-color: #4361ee;
+            background: #ffffff;
+        }
+
+        .promo-apply {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #4361ee;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: filter 0.15s ease;
+        }
+
+        .promo-apply:hover {
+            filter: brightness(1.05);
+        }
+
+        .payment-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .payment-method {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .payment-method:hover {
+            border-color: #4361ee;
+        }
+
+        .payment-method.is-selected {
+            border-color: #4361ee;
+            background: rgba(67, 97, 238, 0.04);
+        }
+
+        .payment-method input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .payment-radio {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.15s ease;
+        }
+
+        .payment-radio::after {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4361ee;
+            transform: scale(0);
+            transition: transform 0.15s ease;
+        }
+
+        .payment-method.is-selected .payment-radio {
+            border-color: #4361ee;
+        }
+
+        .payment-method.is-selected .payment-radio::after {
+            transform: scale(1);
+        }
+
+        .payment-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: #f7f9fb;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .payment-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .payment-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .payment-desc {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 1px;
+        }
+
+        .payment-badge {
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(75, 181, 67, 0.15);
+            color: #2e7d32;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .card-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 16px;
+            border-radius: 10px;
+            background: #f7f9fb;
+            margin-top: 10px;
+        }
+
+        .card-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .card-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #ffffff;
+            font-size: 13px;
+            color: #212529;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .card-input:focus {
+            border-color: #4361ee;
+        }
+
+        .card-number-wrap {
+            position: relative;
+        }
+
+        .card-brand {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+        }
+
+        .checkout-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 18px;
+            background: #ffffff;
+            border-top: 1px solid #e5e7eb;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .checkout-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .checkout-label {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .checkout-total {
+            font-size: 20px;
+            font-weight: 700;
+            color: #212529;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+
+        .checkout-btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: filter 0.15s ease;
+        }
+
+        .checkout-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        .order-success {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            padding: 30px 24px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .order-success-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4bb543, #2e7d32);
+            color: #ffffff;
+            font-size: 30px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(75, 181, 67, 0.3);
+        }
+
+        .order-success-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 6px;
+        }
+
+        .order-success-text {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.55;
+            margin-bottom: 18px;
+            max-width: 320px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .order-id-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: #f7f9fb;
+            border: 1px solid #e5e7eb;
+            font-size: 12px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 20px;
+        }
+
+        .order-success-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .order-success-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: filter 0.15s ease;
+        }
+
+        .order-success-btn:hover {
+            filter: brightness(1.05);
+        }
+
+        .order-success-btn-primary {
+            background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #ffffff;
+        }
+
+        .order-success-btn-ghost {
+            background: #f1f3f7;
+            color: #374151;
+        }
+
+        .rating-stars {
+            display: inline-flex;
+            gap: 2px;
+            font-size: 18px;
+        }
+
+        .rating-star {
+            color: #d1d5db;
+            cursor: pointer;
+            transition: color 0.15s ease, transform 0.15s ease;
+            user-select: none;
+        }
+
+        .rating-star.is-filled {
+            color: #f0ad00;
+        }
+
+        .rating-star:hover {
+            transform: scale(1.15);
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&icon_names=account_balance,card_giftcard,celebration,check,credit_card,payments,shopping_cart,smartphone,star&display=block">
+<style>
+.ms,.msf{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.2em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;vertical-align:-0.2em;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</head>
+<body>
+
+    <div class="demo-section">
+        <span class="demo-title">Pricing</span>
+        <div class="price-row">
+            <span class="price-final">₹499</span>
+            <span class="price-original">₹799</span>
+            <span class="price-discount">-38%</span>
+        </div>
+        <span class="price-savings">You save ₹300 on this item</span>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Cart Item with Quantity</span>
+        <div class="cart-item" id="cartItem">
+            <div class="cart-image"><span class="ms" aria-hidden="true">card_giftcard</span></div>
+            <div class="cart-info">
+                <div class="cart-name">Premium Gift Hamper</div>
+                <div class="cart-meta">Deluxe edition · Free delivery</div>
+                <div class="cart-price">₹499</div>
+                <div class="cart-actions">
+                    <div class="qty-control">
+                        <button class="qty-btn" id="qtyDecrease" disabled>−</button>
+                        <span class="qty-value" id="qtyValue">1</span>
+                        <button class="qty-btn" id="qtyIncrease">+</button>
+                    </div>
+                    <button class="cart-remove" id="cartRemove">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="cart-empty" id="cartEmpty">
+            <div class="cart-empty-icon"><span class="ms" aria-hidden="true">shopping_cart</span></div>
+            <div class="cart-empty-title">Your cart is empty</div>
+            <div class="cart-empty-text">Add items to continue shopping</div>
+            <button class="cart-empty-btn" id="cartRestore">Add item back</button>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Order Summary</span>
+        <div class="summary-card">
+            <div class="summary-title">Order Summary</div>
+
+            <div class="summary-row">
+                <span class="summary-row-label">Subtotal (2 items)</span>
+                <span class="summary-row-value">₹998</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-row-label">Delivery</span>
+                <span class="summary-row-value">₹49</span>
+            </div>
+            <div class="summary-row summary-row-discount">
+                <span class="summary-row-label">Discount (WELCOME20)</span>
+                <span class="summary-row-value">−₹200</span>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-row summary-row-total">
+                <span class="summary-row-label">Total</span>
+                <span class="summary-row-value">₹847</span>
+            </div>
+
+            <div class="summary-savings"><span class="ms" aria-hidden="true">celebration</span> You saved ₹200 on this order</div>
+
+            <div class="promo-row">
+                <input type="text" class="promo-input" placeholder="Have a promo code?">
+                <button class="promo-apply">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Payment Methods</span>
+        <div class="payment-methods">
+            <label class="payment-method is-selected">
+                <input type="radio" name="payment" checked>
+                <span class="payment-radio"></span>
+                <span class="payment-icon"><span class="ms" aria-hidden="true">credit_card</span></span>
+                <div class="payment-info">
+                    <div class="payment-label">Credit / Debit Card</div>
+                    <div class="payment-desc">Visa, Mastercard, RuPay</div>
+                </div>
+            </label>
+
+            <label class="payment-method">
+                <input type="radio" name="payment">
+                <span class="payment-radio"></span>
+                <span class="payment-icon"><span class="ms" aria-hidden="true">smartphone</span></span>
+                <div class="payment-info">
+                    <div class="payment-label">UPI</div>
+                    <div class="payment-desc">GPay, PhonePe, Paytm</div>
+                </div>
+                <span class="payment-badge">Recommended</span>
+            </label>
+
+            <label class="payment-method">
+                <input type="radio" name="payment">
+                <span class="payment-radio"></span>
+                <span class="payment-icon"><span class="ms" aria-hidden="true">account_balance</span></span>
+                <div class="payment-info">
+                    <div class="payment-label">Net Banking</div>
+                    <div class="payment-desc">All major banks supported</div>
+                </div>
+            </label>
+
+            <label class="payment-method">
+                <input type="radio" name="payment">
+                <span class="payment-radio"></span>
+                <span class="payment-icon"><span class="ms" aria-hidden="true">payments</span></span>
+                <div class="payment-info">
+                    <div class="payment-label">Cash on Delivery</div>
+                    <div class="payment-desc">Pay when you receive</div>
+                </div>
+            </label>
+        </div>
+
+        <div class="card-form">
+            <div class="card-number-wrap">
+                <input type="text" class="card-input" placeholder="Card number" maxlength="19">
+                <span class="card-brand"><span class="ms" aria-hidden="true">credit_card</span></span>
+            </div>
+            <input type="text" class="card-input" placeholder="Name on card">
+            <div class="card-row">
+                <input type="text" class="card-input" placeholder="MM / YY" maxlength="7">
+                <input type="text" class="card-input" placeholder="CVV" maxlength="4">
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Checkout Bar</span>
+        <div class="checkout-bar">
+            <div class="checkout-info">
+                <span class="checkout-label">Total payable</span>
+                <span class="checkout-total">₹847</span>
+            </div>
+            <button class="checkout-btn">
+                Pay Now
+                <span>→</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Order Success</span>
+        <div class="order-success">
+            <div class="order-success-icon"><span class="ms" aria-hidden="true">check</span></div>
+            <div class="order-success-title">Order placed successfully</div>
+            <div class="order-success-text">
+                Your order is confirmed and will be delivered within 2–3 business days.
+            </div>
+            <div class="order-id-box">
+                Order ID: <strong>#ORD-2026-7841</strong>
+            </div>
+            <div class="order-success-actions">
+                <button class="order-success-btn order-success-btn-ghost">View Order</button>
+                <button class="order-success-btn order-success-btn-primary">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <span class="demo-title">Product Rating</span>
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#fff;border-radius:12px;border:1px solid #e5e7eb;">
+            <div class="rating-stars" id="ratingStars">
+                <span class="rating-star" data-value="1"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-star" data-value="2"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-star" data-value="3"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-star" data-value="4"><span class="msf" aria-hidden="true">star</span></span>
+                <span class="rating-star" data-value="5"><span class="msf" aria-hidden="true">star</span></span>
+            </div>
+            <span style="font-size:13px;color:#6b7280;font-weight:600;" id="ratingText">Tap to rate</span>
+        </div>
+    </div>
+
+    <script>
+        const cartItem = document.getElementById("cartItem");
+        const cartEmpty = document.getElementById("cartEmpty");
+        const cartRemove = document.getElementById("cartRemove");
+        const cartRestore = document.getElementById("cartRestore");
+        const qtyValue = document.getElementById("qtyValue");
+        const qtyIncrease = document.getElementById("qtyIncrease");
+        const qtyDecrease = document.getElementById("qtyDecrease");
+
+        let qty = 1;
+
+        qtyIncrease.addEventListener("click", function () {
+            qty++;
+            qtyValue.textContent = qty;
+            qtyDecrease.disabled = false;
+        });
+
+        qtyDecrease.addEventListener("click", function () {
+            if (qty > 1) {
+                qty--;
+                qtyValue.textContent = qty;
+            }
+            qtyDecrease.disabled = qty === 1;
+        });
+
+        cartRemove.addEventListener("click", function () {
+            cartItem.classList.add("is-removing");
+            setTimeout(function () {
+                cartItem.style.display = "none";
+                cartEmpty.classList.add("is-visible");
+            }, 250);
+        });
+
+        cartRestore.addEventListener("click", function () {
+            cartEmpty.classList.remove("is-visible");
+            cartItem.style.display = "flex";
+            cartItem.classList.remove("is-removing");
+            qty = 1;
+            qtyValue.textContent = "1";
+            qtyDecrease.disabled = true;
+        });
+
+        document.querySelectorAll(".payment-method").forEach(function (method) {
+            method.addEventListener("click", function () {
+                document.querySelectorAll(".payment-method").forEach(function (m) {
+                    m.classList.remove("is-selected");
+                });
+                method.classList.add("is-selected");
+            });
+        });
+
+        document.querySelectorAll(".card-input").forEach(function (input) {
+            if (input.placeholder === "Card number") {
+                input.addEventListener("input", function () {
+                    let v = this.value.replace(/\D/g, "").slice(0, 16);
+                    this.value = v.replace(/(.{4})/g, "$1 ").trim();
+                });
+            }
+            if (input.placeholder === "MM / YY") {
+                input.addEventListener("input", function () {
+                    let v = this.value.replace(/\D/g, "").slice(0, 4);
+                    if (v.length > 2) v = v.slice(0, 2) + " / " + v.slice(2);
+                    this.value = v;
+                });
+            }
+            if (input.placeholder === "CVV") {
+                input.addEventListener("input", function () {
+                    this.value = this.value.replace(/\D/g, "");
+                });
+            }
+        });
+
+        const ratingStars = document.querySelectorAll("#ratingStars .rating-star");
+        const ratingText = document.getElementById("ratingText");
+
+        ratingStars.forEach(function (star) {
+            star.addEventListener("mouseenter", function () {
+                const val = Number(star.dataset.value);
+                ratingStars.forEach(function (s) {
+                    s.classList.toggle("is-filled", Number(s.dataset.value) <= val);
+                });
+            });
+            star.addEventListener("click", function () {
+                const val = Number(star.dataset.value);
+                ratingText.textContent = "Rated " + val + " / 5";
+                ratingText.style.color = "#212529";
+            });
+        });
+    </script>
+</body>
+</html>

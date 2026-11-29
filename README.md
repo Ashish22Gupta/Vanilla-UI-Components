@@ -215,7 +215,3 @@ Add the font link with only the icons you need, then use the ligature name:
 Latest Chrome, Edge, Firefox and Safari.
 
 ---
-
-## 📄 License
-
-Personal learning and portfolio project. Feel free to learn from it; please credit the repository if you reuse a substantial part.
